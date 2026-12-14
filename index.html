@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Roleta Brainrot</title>
+<title>Brainrot Rng</title>
 <meta name="claude:search" content="Jogo de roleta de brainrots em português. Gire a roleta para ganhar personagens brainrot de várias raridades, equipe até 5 para ganhar dinheiro por segundo, venda os repetidos e compre upgrades de sorte, renda e desconto. Parecido com jogos de gacha e clicker.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800&display=swap">
 <style>
@@ -160,6 +160,35 @@ button.g{background:var(--cyan);box-shadow:0 4px 0 #1a8da0}
 @media (min-width:480px){.trinv{grid-template-columns:repeat(3,1fr)}}
 .trsum{margin-top:6px;font-weight:800;font-size:13px;color:#7dff7d;text-align:center}
 .trcd{margin-top:10px;text-align:center;font:400 20px Bungee,Impact,sans-serif;color:var(--gold);text-shadow:0 0 12px #ff4fa3}
+.onl{display:inline-flex;align-items:center;gap:7px;margin-top:6px;padding:4px 12px;border-radius:999px;font-weight:800;font-size:13px;background:linear-gradient(135deg,rgba(61,255,106,.22),rgba(61,232,255,.18));border:2px solid #3dff6a;box-shadow:0 0 14px rgba(61,255,106,.45)}
+.onl b{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:16px;color:#7dff7d;text-shadow:0 0 8px #3dff6a}
+.onl .dot{animation:onlp 1.4s ease-in-out infinite}
+@keyframes onlp{50%{box-shadow:0 0 14px #3dff6a;transform:scale(1.25)}}
+.srar{font-size:9px;font-weight:800;padding:0 6px;border-radius:5px;background:var(--rc);color:var(--tc,#1c1230)}
+.sn{font-size:10px;font-weight:800;line-height:1.1;overflow-wrap:anywhere}
+.card>*,.slot.f>*,.trc>*{position:relative;z-index:1}
+.card,.slot.f,.trc{isolation:isolate;overflow:hidden}
+.rar1{animation:rg1 2.6s ease-in-out infinite}
+@keyframes rg1{0%,100%{box-shadow:0 0 0 rgba(111,224,122,0)}50%{box-shadow:0 0 12px rgba(111,224,122,.75)}}
+.rar2{box-shadow:0 0 10px rgba(61,232,255,.5)}
+.rar3{animation:rg3 2s ease-in-out infinite}
+@keyframes rg3{0%,100%{box-shadow:0 0 6px rgba(192,112,255,.5)}50%{box-shadow:0 0 18px rgba(192,112,255,.95)}}
+.rar2::after,.rar3::after,.rar7::after{content:'';position:absolute;top:0;bottom:0;width:35%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:rshine 2.8s ease-in-out infinite;z-index:2;pointer-events:none}
+@keyframes rshine{to{left:150%}}
+.rar4::before,.rar5::before,.rar7::before{content:'';position:absolute;inset:-60%;z-index:0;pointer-events:none;animation:rspin 4s linear infinite}
+.rar4::before{background:conic-gradient(from 0deg,transparent 0 55%,rgba(255,210,63,.6) 75%,transparent 95%)}
+.rar4{box-shadow:0 0 14px rgba(255,210,63,.55)}
+.rar5::before{background:conic-gradient(from 0deg,transparent 0 50%,rgba(255,79,163,.65) 72%,transparent 92%);animation-duration:3s}
+.rar5{animation:rg5 1.4s ease-in-out infinite}
+@keyframes rg5{0%,100%{box-shadow:0 0 8px rgba(255,79,163,.6)}50%{box-shadow:0 0 22px rgba(255,79,163,1)}}
+.rar6{background:linear-gradient(160deg,#0a0714,#1d0f3a)!important;box-shadow:0 0 0 1px rgba(255,255,255,.35),0 0 16px rgba(138,61,255,.6)}
+.rar6::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#fff,transparent),radial-gradient(2px 2px at 40% 70%,#cdb3ff,transparent),radial-gradient(1.5px 1.5px at 85% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 10% 80%,#fff,transparent);animation:rtw 1.8s ease-in-out infinite}
+@keyframes rtw{0%,100%{opacity:.35}50%{opacity:1}}
+.rar7::before{background:conic-gradient(#ff4f4f,#ffd23f,#3dff6a,#3de8ff,#7a5cff,#ff4fe0,#ff4f4f);opacity:.4;animation-duration:5s}
+.rar7{animation:rg7 4s linear infinite}
+@keyframes rg7{0%,100%{box-shadow:0 0 16px #ff4f4f}20%{box-shadow:0 0 16px #ffd23f}40%{box-shadow:0 0 16px #3dff6a}60%{box-shadow:0 0 16px #3de8ff}80%{box-shadow:0 0 16px #ff4fe0}}
+@keyframes rspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.rar1,.rar3,.rar5,.rar7,[class*=rar]::before,[class*=rar]::after{animation:none!important}}
 .tbox{width:100%;text-align:center;font-family:Bungee,Impact,sans-serif;text-shadow:0 2px 4px #000,0 0 10px #000}
 .tbox .tn{font-size:20px;line-height:1.2}
 .tbox .tt{font-size:28px;color:#fff;line-height:1.2}
@@ -216,14 +245,15 @@ canvas.live{width:100%;max-width:84px;aspect-ratio:1;display:block}
 <div class="w">
   <div id="hud"></div>
   <div class="top">
-    <h1>Roleta Brainrot</h1>
+    <div><h1>Brainrot Rng</h1><div class="onl" title="Jogadores online agora"><span class="dot on"></span><b id="onN">0</b> online</div></div>
     <div class="stat"><div class="money" id="money"></div><div class="ps" id="ps"></div></div>
   </div>
-  <div class="nav"><button class="g" id="bIdx">Index</button><button class="g" id="bRk">Ranking</button><button class="g" id="bCode">Código</button><button class="g" id="bTrade">Troca</button><button class="s" id="bAdm" hidden>Admin</button></div>
+  <div class="nav"><button class="g" id="bIdx">Index</button><button class="g" id="bRk">Ranking</button><button class="g" id="bCode">Código</button><button class="g" id="bTrade">Troca</button><button class="g" id="bSug">Sugestão</button><button class="s" id="bAdm" hidden>Admin</button></div>
   <div id="poll" class="poll" hidden></div>
   <div class="roll"><div class="pin"></div><div class="strip" id="strip"></div></div>
   <button class="spin" id="spin"></button>
   <button class="g" id="auto" aria-pressed="false" style="width:100%;margin-top:8px">Auto-girar: desligado</button>
+  <button class="g" id="bAs" style="width:100%;margin-top:8px">Vender automático: desligado</button>
   <div class="res" id="res">Gire a roleta e descubra qual brainrot vai cair.</div>
 
   <div class="bar"><h2>Equipados (<span id="ec"></span>/5)</h2><span style="display:flex;gap:6px"><button class="g" id="best">Equipar melhores</button><button class="s" id="none">Tirar todos</button></span></div>
@@ -240,7 +270,7 @@ canvas.live{width:100%;max-width:84px;aspect-ratio:1;display:block}
 
 <div id="auth" class="on" role="dialog" aria-modal="true" aria-labelledby="auT">
   <div class="box">
-    <h1 id="auT">Roleta Brainrot</h1>
+    <h1 id="auT">Brainrot Rng</h1>
     <div class="tabs"><button id="tabIn" class="on">Entrar</button><button id="tabUp">Cadastro</button></div>
     <div class="f">
       <label for="auN">Nome</label>
@@ -332,6 +362,29 @@ canvas.live{width:100%;max-width:84px;aspect-ratio:1;display:block}
     </div>
   </div>
 </div>
+<div class="modal" id="mSug" role="dialog" aria-modal="true" aria-labelledby="tSug">
+  <div class="sheet">
+    <div class="bar"><h2 id="tSug">Sugestão</h2><button class="s" data-close="mSug">Fechar</button></div>
+    <div class="f">
+      <label for="sgTxt">Escreva sua ideia para o jogo</label>
+      <textarea id="sgTxt" rows="4" maxlength="300"></textarea>
+      <button id="sgSend">Enviar sugestão</button>
+      <div class="ps" id="sgMsg" role="status"></div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="mAs" role="dialog" aria-modal="true" aria-labelledby="tAs">
+  <div class="sheet">
+    <div class="bar"><h2 id="tAs">Vender automático</h2><button class="s" data-close="mAs">Fechar</button></div>
+    <div class="f">
+      <button id="asOn">Desligado</button>
+      <label>Raridades vendidas assim que saem da roleta</label>
+      <div class="chips" id="asR"></div>
+      <div class="cks"><label><input type="checkbox" id="asKeep"> Não vender mutados nem com trait</label></div>
+      <small class="ps">Cuidado com as raridades altas: o que for vendido não volta.</small>
+    </div>
+  </div>
+</div>
 <div class="modal" id="mAdm" role="dialog" aria-modal="true" aria-labelledby="tAdm">
   <div class="sheet">
     <div class="bar"><h2 id="tAdm">Painel Admin</h2><button class="s" data-close="mAdm">Fechar</button></div>
@@ -416,6 +469,9 @@ canvas.live{width:100%;max-width:84px;aspect-ratio:1;display:block}
       <small class="ps">Cada jogador resgata cada código uma vez.</small>
       <div id="cList"></div>
     </div>
+
+    <h2>Sugestões dos jogadores</h2>
+    <div id="sgList"></div>
   </div>
 </div>
 
@@ -443,10 +499,10 @@ const RAW=[
  [5,'Los Tralaleritos','🎸'],[5,'Tigrrullini Watermellini','🍉'],
  [6,'Garama and Madundung','🍲'],
  [7,'Strawberry Elephant','🍓'],[7,'Meowl','🦉'],
- [6,'Nuclearo Dinossauro','🦖'],[6,'La Grande Combinasion','🎩'],[6,'Chicleteira Bicicleteira','🚲'],[6,'Dragon Cannelloni','🐉'],[6,'Spaghetti Tualetti','🍝'],[7,'John Pork','🐷']
+ [6,'Nuclearo Dinossauro','🦖'],[6,'La Grande Combinasion','🎩'],[6,'Chicleteira Bicicleteira','🚲'],[6,'Dragon Cannelloni','🐉'],[6,'Spaghetti Tualetti','🍝'],[7,'John Pork','🐷'],[7,'Skibidi Toilet','🚽']
 ];
 const cnt={};
-const FIX={'Strawberry Elephant':100000,'Meowl':75000,'John Pork':50000};
+const FIX={'Strawberry Elephant':100000,'Meowl':75000,'John Pork':50000,'Skibidi Toilet':30000};
 const KO={'Spaghetti Tualetti':5,'Dragon Cannelloni':6,'Meowl':1,'Strawberry Elephant':2};
 const B=RAW.map((r,id)=>{const k=cnt[r[0]]=(cnt[r[0]]||0)+1-1+1;const kk=KO[r[1]]||k;const inc=FIX[r[1]]||Math.round(RAR[r[0]].i*(1+.15*(kk-1)));return{id,r:r[0],n:r[1],e:r[2],inc,sell:inc*20}});
 
@@ -462,7 +518,7 @@ const trTag=x=>(x.t||[]).map(k=>TR[k]?`<span class="mut" style="background:${TR[
 const EV={luck:null,tr:{},ann:0,said:{},timer:null,poll:null};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const curLuck=()=>EV.luck&&EV.luck.until>Date.now()?(+EV.luck.m||1):1;
-const DEF=()=>({rs:0,trades:[],codes:[],sch:[],ev:[],claimed:[],seen:{},money:150,inv:[],eq:[],luck:0,inc:0,disc:0,uid:1,spd:0,ts:0,name:'Jogador'+Math.floor(100+Math.random()*900)});
+const DEF=()=>({as:{on:false,r:[0],keep:true},rs:0,trades:[],codes:[],sch:[],ev:[],claimed:[],seen:{},money:150,inv:[],eq:[],luck:0,inc:0,disc:0,uid:1,spd:0,ts:0,name:'Jogador'+Math.floor(100+Math.random()*900)});
 let S=DEF();
 let dirty=false,DB=null,uid=null,ready=false,lastPush=0,USER=null,claudeId=null,isOwner=false,guest=false;
 function save(){if(!uid&&!guest)return;S.ts=Date.now();dirty=true;try{localStorage.setItem(uid?'brainrot-save-'+uid:'brainrot-save',JSON.stringify(S))}catch(e){}}
@@ -497,6 +553,18 @@ const FXB={
  cosmic:()=>[mkfx(8,new T.OctahedronGeometry(.05),i=>i%2?'#ffffff':'#c9a9ff',(m,i,t)=>{const a=i/8*6.283+t*(.8+i*.05),r=.7+.12*(i%3);m.position.set(Math.cos(a)*r,.2+Math.sin(a*2+i)*.6,Math.sin(a)*r)}),mkfx(1,new T.SphereGeometry(.1,10,8),'#8a5bff',(m,i,t)=>{const a=t*1.2;m.position.set(Math.cos(a)*.95,.5+Math.sin(a)*.25,Math.sin(a)*.95)})],
  blood:()=>[mkfx(1,new T.SphereGeometry(.3,14,10),'#d0262e',(m,i,t)=>{m.position.set(0,1.2,-.5);m.scale.setScalar(1+Math.sin(t*2)*.05)}),mkfx(8,new T.OctahedronGeometry(.045),'#ff4a3d',(m,i,t)=>{const p=(t*.5+i*.27)%1,a=i*2.2;m.position.set(Math.cos(a)*.6,-.4+p*1.4,Math.sin(a)*.6)})]
 };
+const rgFx=c=>mkfx(1,new T.TorusGeometry(.95,.04,8,40),c,(m,i,t)=>{m.rotation.x=1.45;m.rotation.z=t*1.2;m.position.y=-.45});
+const upFx=(n,c,col)=>mkfx(n,new T.SphereGeometry(c,6,5),col,(m,i,t)=>{const p=(t*.4+i/n)%1,a=i*2.2;m.position.set(Math.cos(a)*.6,-.45+p*1.5,Math.sin(a)*.6);m.scale.setScalar(1-p*.5)});
+const orbFx=(n,geo,col,sp,hue)=>mkfx(n,geo,col,(m,i,t)=>{const a=i/n*6.283+t*sp;m.position.set(Math.cos(a)*.85,.1+Math.sin(t*2+i)*.35,Math.sin(a)*.85);if(hue)m.material.color.setHSL((t*.5+i/n)%1,.9,.6)});
+Object.assign(FXB,{
+ r1:()=>[rgFx('#6fe07a')],
+ r2:()=>[rgFx('#3de8ff'),upFx(6,.045,'#7fe8ff')],
+ r3:()=>[rgFx('#c070ff'),orbFx(8,new T.SphereGeometry(.06,8,6),'#d9a0ff',.9)],
+ r4:()=>[rgFx('#ffd23f'),mkfx(10,new T.BoxGeometry(.06,.06,.06),'#fff0a0',(m,i,t)=>{const p=(t*.55+i/10)%1,a=i*2.4;m.position.set(Math.cos(a)*.65,-.45+p*1.6,Math.sin(a)*.65);m.rotation.y=t*3;m.scale.setScalar(1-p*.5)})],
+ r5:()=>[rgFx('#ff4fa3'),mkfx(6,new T.ConeGeometry(.12,.4,6),i=>i%2?'#ff5a1f':'#ff4fa3',(m,i,t)=>{const a=i/6*6.283;m.position.set(Math.cos(a)*.78,-.3,Math.sin(a)*.78);m.scale.y=.7+.5*Math.sin(t*9+i*2)}),orbFx(10,new T.SphereGeometry(.07,8,6),'#ff8fc7',1.2)],
+ r6:()=>[rgFx('#ffffff'),orbFx(12,new T.SphereGeometry(.06,8,6),'#ffffff',-1)],
+ r7:()=>[mkfx(1,new T.TorusGeometry(.95,.05,8,40),'#ff4fa3',(m,i,t)=>{m.rotation.x=1.45;m.rotation.z=t*1.4;m.position.y=-.45;m.material.color.setHSL((t*.35)%1,.9,.6)}),orbFx(14,new T.BoxGeometry(.08,.08,.08),'#ff4fa3',1.6,1)]
+});
 function model(b,m,tr){
   const key=b.id+'-'+(m||'')+'-'+(tr||[]).slice().sort().join(',');if(MD[key])return MD[key];
   const mu=m&&MUT[m];let tint=false,pi=0;
@@ -540,13 +608,14 @@ function model(b,m,tr){
   ()=>{both(s=>P(new T.TorusGeometry(.33,.06,8,20),'#222',0,-.17,s*.55,[0,1.57,0]));Bx(.06,.06,1.1,'#e8412f',0,-.05,0);Bx(.06,.4,.06,'#e8412f',0,.1,-.3);Bx(.06,.35,.06,'#e8412f',0,.05,.45);Bx(.4,.06,.06,'#222',0,.25,.45);Sp(.3,'#ff8fc7',0,.5,-.1);Sp(.2,'#ffb3d9',0,.4,.2);Ey(.58,.15,.12,.09)},
   ()=>{Cy(.3,.3,1.1,'#f2d49b',0,-.1,0,[1.57,0,0]);Bx(.5,.06,.9,'#e8412f',0,.2,0);Sp(.28,'#f2d49b',0,.35,.65);Ey(.42,.85,.12,.08);both(s=>{Co(.06,.25,'#c0301f',s*.15,.68,.6);Bx(.5,.05,.4,'#c0301f',s*.5,.3,-.1,[0,0,s*.4]);Bx(.12,.25,.12,'#f2d49b',s*.2,-.38,.3)});Co(.1,.4,'#f2d49b',0,-.1,-.75,[-1.57,0,0])},
   ()=>{Cy(.42,.3,.5,'#f5f5f5',0,-.25,.1);Bx(.65,.8,.25,'#f5f5f5',0,.15,-.3);P(new T.TorusGeometry(.33,.07,8,20),'#e8e8e8',0,0,.1,[1.57,0,0]);Cy(.3,.3,.04,'#ff6b4a',0,0,.1);[-.2,-.07,.07,.2].forEach(x=>Cy(.03,.03,.5,'#f4d160',x,.65,-.3,[0,0,x*1.5]));Ey(.35,-.15,.13,.1)},
-  ()=>{Bx(.6,.8,.38,'#222a3a',0,-.1,0);Bx(.2,.5,.02,'#fff',0,-.05,.2);Bx(.06,.35,.02,'#c0301f',0,-.08,.21);Sp(.38,'#ffb3c1',0,.5,0,[1.1,1,1]);Cy(.16,.16,.14,'#ff8fa3',0,.43,.36,[1.57,0,0]);both(s=>{Sp(.03,'#7a2a3a',s*.06,.43,.44);Co(.13,.25,'#ff9fb2',s*.25,.82,0,[0,0,-s*.4]);Bx(.14,.3,.14,'#1a2030',s*.14,-.4,0)});Ey(.58,.3,.16,.07);Bx(.12,.5,.12,'#222a3a',-.38,-.05,0);Bx(.12,.5,.12,'#222a3a',.42,.2,.1,[0,0,-.5]);Bx(.1,.2,.04,'#111',.58,.45,.12);Bx(.07,.14,.01,'#6fe0ff',.58,.45,.15)}
+  ()=>{Bx(.6,.8,.38,'#222a3a',0,-.1,0);Bx(.2,.5,.02,'#fff',0,-.05,.2);Bx(.06,.35,.02,'#c0301f',0,-.08,.21);Sp(.38,'#ffb3c1',0,.5,0,[1.1,1,1]);Cy(.16,.16,.14,'#ff8fa3',0,.43,.36,[1.57,0,0]);both(s=>{Sp(.03,'#7a2a3a',s*.06,.43,.44);Co(.13,.25,'#ff9fb2',s*.25,.82,0,[0,0,-s*.4]);Bx(.14,.3,.14,'#1a2030',s*.14,-.4,0)});Ey(.58,.3,.16,.07);Bx(.12,.5,.12,'#222a3a',-.38,-.05,0);Bx(.12,.5,.12,'#222a3a',.42,.2,.1,[0,0,-.5]);Bx(.1,.2,.04,'#111',.58,.45,.12);Bx(.07,.14,.01,'#6fe0ff',.58,.45,.15)},
+  ()=>{Cy(.42,.3,.5,'#f5f5f5',0,-.25,.05);Bx(.7,.8,.25,'#f5f5f5',0,.15,-.3);P(new T.TorusGeometry(.34,.07,8,20),'#e8e8e8',0,0,.05,[1.57,0,0]);Cy(.3,.3,.04,'#4a3b6b',0,0,.05);Sp(.3,'#f0c8a0',0,.28,.06);Sp(.29,'#222222',0,.43,.0,[1,.5,1]);Ey(.32,.33,.11,.08);Bx(.14,.05,.02,'#8a2a2a',0,.17,.35);Cy(.03,.03,.3,'#555555',.2,.75,-.3);Sp(.05,'#ff3d3d',.2,.92,-.3)}
   ];
   K[b.id]();
   const spc=mu?mu.c:(b.r>=4?(RAR[b.r].tc||RAR[b.r].c):null);
   let spg=null;
   if(spc){spg=new T.Group();const n=mu?6:4;for(let i=0;i<n;i++){const o=new T.Mesh(new T.OctahedronGeometry(.07),new T.MeshBasicMaterial({color:spc})),a=i/n*6.283;o.position.set(Math.cos(a)*.95,.1+(i%2)*.55,Math.sin(a)*.95);spg.add(o)}g.add(spg)}
-  const fx=[];(tr||[]).forEach(k=>{if(FXB[k])FXB[k]().forEach(f=>{g.add(f.gp);fx.push(f)})});
+  const fx=[];(tr||[]).concat(b.r>0?['r'+b.r]:[]).forEach(k=>{if(FXB[k])FXB[k]().forEach(f=>{g.add(f.gp);fx.push(f)})});
   g.userData={body,eyes:E,sp:spg,fx};
   return MD[key]=g;
 }
@@ -570,7 +639,8 @@ function frame(t){
 requestAnimationFrame(frame);
 
 const $=id=>document.getElementById(id);
-const fmt=n=>{n=Math.floor(n);if(n>=1e9)return(n/1e9).toFixed(1)+'B';if(n>=1e6)return(n/1e6).toFixed(1)+'M';if(n>=1e4)return(n/1e3).toFixed(1)+'k';return String(n)};
+const SUF=['','k','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
+const fmt=n=>{n=Math.floor(n);if(!(n>=1e4))return String(n<0?0:n);let i=1,v=n/1e3;while(v>=1000&&i<SUF.length-1){v/=1e3;i++}return v.toFixed(1)+SUF[i]};
 const cost=()=>Math.max(20,Math.round(100*Math.pow(.93,S.disc)));
 const dur=l=>Math.max(.7,4.2*Math.pow(.8,l));
 const mult=()=>1+.25*S.inc;
@@ -607,8 +677,9 @@ function spin(){
   strip.style.transform=`translateX(${off}px)`;
   setTimeout(()=>{
     S.inv.push({u:S.uid++,id:win.id,m:wm||undefined,t:wt||undefined});S.seen[win.id]=1;
+    const it0=S.inv[S.inv.length-1],sv0=sv(it0),sold=autoSellCheck(it0);
     const r=RAR[win.r];
-    $('res').innerHTML=`${liveEl(win,'big',wm,wt)}<span class="pop" style="display:inline-block"><b style="color:${r.tc||r.c}">${wm?MUT[wm].n+' ':''}${win.n}</b></span><br>${r.n}${wm?' · '+MUT[wm].n+' x'+MUT[wm].m:''}${wt?' · '+TR[wt[0]].e+' '+TR[wt[0]].n:''} · rende $${fmt(win.inc*mm(wm)*tm(wt))}/s`;if($('mIdx').classList.contains('open'))renderDex();
+    $('res').innerHTML=`${liveEl(win,'big',wm,wt)}<span class="pop" style="display:inline-block"><b style="color:${r.tc||r.c}">${wm?MUT[wm].n+' ':''}${win.n}</b></span><br>${r.n}${wm?' · '+MUT[wm].n+' x'+MUT[wm].m:''}${wt?' · '+TR[wt[0]].e+' '+TR[wt[0]].n:''} · rende $${fmt(win.inc*mm(wm)*tm(wt))}/s${sold?' · 💰 vendido por $'+fmt(sv0):''}`;if($('mIdx').classList.contains('open'))renderDex();
     busy=false;save();pushRank(true);draw();
   },dur(S.spd)*1000+100);
 }
@@ -620,7 +691,7 @@ let armed=-1,armT;
 function sellRar(i){
   if(i>=3&&armed!==i){armed=i;clearTimeout(armT);armT=setTimeout(()=>{armed=-1;draw()},3000);draw();return}
   armed=-1;let g=0;S.inv=S.inv.filter(x=>{if(!S.eq.includes(x.u)&&!isLocked(x.u)&&!x.m&&!(x.t&&x.t.length)&&B[x.id].r===i){g+=B[x.id].sell;return false}return true});
-  S.money+=g;save();draw();
+  S.money+=g;if(g>0)sfxSell();save();draw();
 }
 function equip(u){
   if(S.eq.includes(u))return;
@@ -630,7 +701,7 @@ function equip(u){
 function unequip(u){S.eq=S.eq.filter(x=>x!==u);save();pushRank(true);draw()}
 function sell(u){
   const i=S.inv.findIndex(x=>x.u===u);if(i<0||S.eq.includes(u)||isLocked(u))return;
-  S.money+=sv(S.inv[i]);S.inv.splice(i,1);save();draw();
+  S.money+=sv(S.inv[i]);S.inv.splice(i,1);sfxSell();save();draw();
 }
 function buy(k){
   const u=UPS.find(x=>x.k===k),c=u.c(S[k]);
@@ -683,6 +754,7 @@ function renderDex(){
   $('dexb').innerHTML=h;
 }
 function draw(){
+  asUI();
   $('dexc').textContent=Object.keys(seenN()).length+'/'+B.length+' descobertos';
   $('money').textContent='$'+fmt(S.money);
   $('ps').textContent='+$'+fmt(rate())+' por segundo';
@@ -692,7 +764,7 @@ function draw(){
   let s='';
   for(let i=0;i<5;i++){
     const u=S.eq[i],x=u&&S.inv.find(v=>v.u===u);
-    if(x){const b=B[x.id];s+=`<div class="slot f" style="--rc:${RAR[b.r].c}">${liveEl(b,'',x.m,x.t)}${x.m&&MUT[x.m]?`<div class="mut" style="background:${MUT[x.m].c}">${MUT[x.m].n}</div>`:''}${trTag(x)}${one(x)?ONE:''}<div class="inc">$${fmt(val(x)*mult())}/s</div><button data-un="${u}">Tirar</button></div>`}
+    if(x){const b=B[x.id];s+=`<div class="slot f rar${b.r}" style="--rc:${RAR[b.r].c};--tc:${RAR[b.r].tc||'#1c1230'}"><div class="srar">${RAR[b.r].n}</div>${liveEl(b,'',x.m,x.t)}<div class="sn">${b.n}</div>${x.m&&MUT[x.m]?`<div class="mut" style="background:${MUT[x.m].c}">${MUT[x.m].n}</div>`:''}${trTag(x)}${one(x)?ONE:''}<div class="inc">$${fmt(val(x)*mult())}/s</div><button data-un="${u}">Tirar</button></div>`}
     else s+=`<div class="slot">vazio</div>`;
   }
   $('slots').innerHTML=s;
@@ -705,7 +777,7 @@ function draw(){
   $('best').disabled=!S.inv.length;$('none').disabled=!S.eq.length;
   $('inv').innerHTML=free.length?free.map(x=>{
     const b=B[x.id],r=RAR[b.r],tag=x.m&&MUT[x.m]?`<span class="mut" style="background:${MUT[x.m].c}">${MUT[x.m].n} x${MUT[x.m].m}</span>`:'';
-    return `<div class="card" style="--rc:${r.c};--tc:${r.tc||'#1c1230'}">${pic(b,x.m,x.t)}<b>${b.n}</b><span class="r">${r.n}</span>${tag}${trTag(x)}${one(x)?ONE:''}<span class="inc">$${fmt(val(x))}/s</span><div class="row"><button data-eq="${x.u}">${S.eq.length>=5?'Trocar':'Equipar'}</button><button class="s" data-sell="${x.u}">$${fmt(sv(x))}</button></div></div>`;
+    return `<div class="card rar${b.r}" style="--rc:${r.c};--tc:${r.tc||'#1c1230'}">${pic(b,x.m,x.t)}<b>${b.n}</b><span class="r">${r.n}</span>${tag}${trTag(x)}${one(x)?ONE:''}<span class="inc">$${fmt(val(x))}/s</span><div class="row"><button data-eq="${x.u}">${S.eq.length>=5?'Trocar':'Equipar'}</button><button class="s" data-sell="${x.u}">$${fmt(sv(x))}</button></div></div>`;
   }).join(''):'<div class="empty">Nada aqui. Gire a roleta!</div>';
 }
 
@@ -885,6 +957,7 @@ function applyReset(r){
   say('Seus dados foram resetados pelo ADM.','⚠️');
 }
 function listen(db){
+  onlineSetup(db);usesFeed(db);
   trListen(db);
   db.doc('admin/announce').onSnapshot(sn=>{
     if(!sn.exists)return;const v=sn.data()||{},ts=+v.ts||0;
@@ -972,7 +1045,7 @@ function trCard(o,btn){
   if(!b)return btn?'':'<div class="trc empty"></div>';
   const r=RAR[b.r],mu=o.m&&MUT[o.m]?MUT[o.m]:null,tr=(o.t||[]).filter(k=>TR[k]);
   const inner=`${pic(b,mu?o.m:null,tr)}<div class="n">${esc(b.n)}</div><div class="rr">${esc(r.n)}</div>${mu?`<span class="mu" style="background:${mu.c}">${esc(mu.n)} x${mu.m}</span>`:''}${tr.length?`<div class="tg">${tr.map(k=>`<span style="background:${TR[k].c}">${TR[k].e} ${esc(TR[k].n)}</span>`).join('')}</div>`:''}<div class="ii">$${fmt(b.inc*mm(o.m)*tm(tr))}/s</div>`;
-  return btn?`<button class="trc tri${btn.sel?' sel':''}" style="--rc:${r.c}" data-tr="${btn.u}" ${btn.dis?'disabled':''}>${inner}</button>`:`<div class="trc" style="--rc:${r.c}">${inner}</div>`;
+  return btn?`<button class="trc tri rar${b.r}${btn.sel?' sel':''}" style="--rc:${r.c}" data-tr="${btn.u}" ${btn.dis?'disabled':''}>${inner}</button>`:`<div class="trc rar${b.r}" style="--rc:${r.c}">${inner}</div>`;
 }
 const trSum=arr=>(arr||[]).reduce((a,o)=>{const b=B[+o.id];return a+(b?b.inc*mm(o.m)*tm(o.t):0)},0);
 function trCdShow(){
@@ -1106,6 +1179,76 @@ function botStart(){
   },()=>{});
 }
 
+/* ---------- som, venda automática, sugestões, online ---------- */
+let AC=null,sfxAt=0;
+function sfxSell(){
+  const n=Date.now();if(n-sfxAt<120)return;sfxAt=n;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+    const t=AC.currentTime;
+    [[1318,0],[1760,.09],[2093,.18]].forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.22,t+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d+.22);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+.25)});
+  }catch(e){}
+}
+function autoSellCheck(it){
+  const a=S.as;if(!a||!a.on||!a.r.includes(B[it.id].r))return false;
+  if(a.keep&&(it.m||(it.t&&it.t.length)))return false;
+  if(S.eq.includes(it.u)||isLocked(it.u))return false;
+  S.money+=sv(it);S.inv=S.inv.filter(x=>x!==it);sfxSell();return true;
+}
+function asUI(){
+  const a=S.as;if(!a)return;
+  $('bAs').textContent='Vender automático: '+(a.on?'ligado':'desligado');$('bAs').className=a.on?'s':'g';
+  $('asOn').textContent=a.on?'Ligado (toque para desligar)':'Desligado (toque para ligar)';$('asOn').className=a.on?'s':'g';
+  $('asKeep').checked=!!a.keep;
+  $('asR').innerHTML=RAR.map((r,i)=>`<button class="chip dmb${a.r.includes(i)?' on':''}" style="--rc:${r.c}" data-as="${i}">${r.n}</button>`).join('');
+}
+$('bAs').onclick=()=>{asUI();openM('mAs')};
+$('asOn').onclick=()=>{S.as.on=!S.as.on;save();asUI()};
+$('asKeep').onchange=()=>{S.as.keep=$('asKeep').checked;save()};
+$('asR').addEventListener('click',e=>{const b=e.target.closest('[data-as]');if(!b)return;const i=+b.dataset.as,a=S.as;a.r=a.r.includes(i)?a.r.filter(x=>x!==i):a.r.concat(i);save();asUI()});
+let sgLast=0;
+async function sendSug(){
+  const t=$('sgTxt').value.trim().slice(0,300),m=$('sgMsg');
+  if(!ready){m.textContent='Entre numa conta para enviar sugestões.';return}
+  if(t.length<5){m.textContent='Escreva um pouco mais.';return}
+  if(Date.now()-sgLast<60000){m.textContent='Espere um minuto para enviar outra.';return}
+  try{await DB.collection('suggestions').add({u:uid,name:S.name,txt:t,ts:Date.now()});sgLast=Date.now();$('sgTxt').value='';m.textContent='Sugestão enviada! Obrigado 💜'}
+  catch(e){m.textContent='Não foi possível enviar agora.'}
+}
+$('bSug').onclick=()=>{$('sgMsg').textContent='';openM('mSug')};
+$('sgSend').onclick=sendSug;
+function renderSug(docs){
+  const el=$('sgList');el.textContent='';
+  if(!docs.length){el.textContent='Nenhuma sugestão ainda.';return}
+  docs.forEach(d=>{
+    const v=d.data()||{},row=document.createElement('div');row.className='dexr';row.style.setProperty('--rc','#c070ff');
+    const t2=document.createElement('span');t2.className='nm';t2.style.whiteSpace='normal';
+    t2.textContent=`${String(v.name||'?').slice(0,14)}: ${String(v.txt||'').slice(0,300)}`;
+    const b=document.createElement('button');b.className='s';b.textContent='Apagar';
+    b.onclick=()=>DB.doc('suggestions/'+d.id).delete().catch(()=>{});
+    row.append(t2,b);el.append(row);
+  });
+}
+let ONLTS=0;
+function onlineSetup(db){
+  db.doc('stats/online').onSnapshot(sn=>{const d=sn.exists?sn.data():null;if(d){ONLTS=+d.ts||0;$('onN').textContent=String(+d.n||0)}},()=>{});
+  setTimeout(onlineTick,4000);setInterval(onlineTick,60000+Math.floor(Math.random()*15000));
+}
+async function onlineTick(){
+  if(!ready||!DB||Date.now()-ONLTS<70000)return;
+  try{
+    const now=Date.now(),q=await DB.collection('ranking').limit(500).get();
+    const n=q.docs.filter(x=>{const v=x.data()||{};return v.v===2&&x.id!=='wbot'&&now-(+v.ts||0)<120000}).length;
+    await DB.doc('stats/online').set({n,ts:now});
+  }catch(e){}
+}
+function usesFeed(db){
+  const t0=Date.now();
+  db.collection('uses').where('ts','>',t0).onSnapshot(q=>{
+    q.docChanges().forEach(c=>{if(c.type!=='added')return;const v=c.doc.data()||{};if(v.u===uid||!v.name)return;say(`${String(v.name).slice(0,14)} resgatou um código: ${String(v.rw||'').slice(0,40)}`,'🎁')});
+  },()=>{});
+}
+
 /* ---------- códigos ---------- */
 let cdBusy=false;
 const normCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0,20);
@@ -1129,7 +1272,7 @@ async function redeem(){
     const mine=await DB.doc('uses/'+myId).get();
     if(mine.exists){S.codes.push(h);save();msg.textContent='Você já usou esse código.';return}
     if(mx>0){const all=await DB.collection('uses').where('h','==',h).get();if(all.docs.length>=mx){msg.textContent='Esse código atingiu o limite de usos.';return}}
-    await DB.doc('uses/'+myId).set({h,u:uid,ts:Date.now()});
+    await DB.doc('uses/'+myId).set({h,u:uid,name:S.name,rw:rwText(v),ts:Date.now()});
     if(mx>0){
       const all=await DB.collection('uses').where('h','==',h).get();
       const arr=all.docs.map(d=>({id:d.id,ts:+(d.data()||{}).ts||0})).sort((a,b)=>a.ts-b.ts||(a.id<b.id?-1:1));
@@ -1139,17 +1282,17 @@ async function redeem(){
     const q=Math.min(50,Math.max(1,Math.floor(+v.q||1)));
     for(let i=0;i<q;i++){const it={u:S.uid++,id:b.id};if(v.m&&MUT[v.m])it.m=v.m;const t=(Array.isArray(v.t)?v.t:[]).filter(k=>TR[k]);if(t.length)it.t=t;S.inv.push(it)}
     S.seen[b.id]=1;S.codes.push(h);save();draw();pushRank(true);cloud();
-    $('cdIn').value='';msg.textContent='Código resgatado! Você ganhou '+rwText(v)+'.';say('Código resgatado: '+rwText(v),'🎁');
+    $('cdIn').value='';msg.textContent='Código resgatado! Você ganhou '+rwText(v)+'.';say(S.name+' resgatou um código: '+rwText(v),'🎁');
   }catch(e){msg.textContent='Não foi possível resgatar agora. Tente de novo.'}
   finally{cdBusy=false}
 }
-let LC=[],UC={};
+let LC=[],UC={},UCN={};
 function renderCodes(docs){
   if(docs)LC=docs;const el=$('cList');el.textContent='';
   LC.forEach(d=>{
     const v=d.data()||{},row=document.createElement('div');row.className='dexr';row.style.setProperty('--rc','#ffd23f');
     const nm=document.createElement('span');nm.className='nm';
-    nm.textContent=`${v.code} — ${rwText(v)} · ${UC[d.id]||0}${v.max?'/'+v.max:''} usos`+(v.until?(v.until<Date.now()?' (expirado)':' (até '+new Date(v.until).toLocaleString('pt-BR')+')'):'');
+    nm.textContent=`${v.code} — ${rwText(v)} · ${UC[d.id]||0}${v.max?'/'+v.max:''} usos${UCN[d.id]&&UCN[d.id].length?' ('+UCN[d.id].slice(0,8).join(', ')+')':''}`+(v.until?(v.until<Date.now()?' (expirado)':' (até '+new Date(v.until).toLocaleString('pt-BR')+')'):'');
     const b=document.createElement('button');b.className='s';b.textContent='Apagar';
     b.onclick=async()=>{try{await Promise.all([DB.doc('codes/'+d.id).delete(),DB.doc('codelist/'+d.id).delete()])}catch(e){$('aMsg').textContent='Erro ao apagar o código.'}};
     row.append(nm,b);el.append(row);
@@ -1216,7 +1359,8 @@ function buildAdm(){
     $('aMsg').textContent=`Código ${c} criado: ${rwText(d)}.`;$('cCode').value='';
   });
   if(DB)DB.collection('codelist').orderBy('ts','desc').onSnapshot(q=>renderCodes(q.docs),()=>{});
-  if(DB)DB.collection('uses').onSnapshot(q=>{UC={};q.docs.forEach(d=>{const h=(d.data()||{}).h;if(h)UC[h]=(UC[h]||0)+1});renderCodes()},()=>{});
+  if(DB)DB.collection('uses').onSnapshot(q=>{UC={};UCN={};q.docs.forEach(d=>{const v=d.data()||{},h=v.h;if(h){UC[h]=(UC[h]||0)+1;(UCN[h]=UCN[h]||[]).push(String(v.name||'?').slice(0,14))}});renderCodes()},()=>{});
+  if(DB)DB.collection('suggestions').orderBy('ts','desc').limit(100).onSnapshot(q=>renderSug(q.docs),()=>{});
 }
 async function giveTo(d){
   const t=[...document.querySelectorAll('#gTr input:checked')].map(i=>i.value),m=$('gMut').value||null,id=+$('gBr').value;
