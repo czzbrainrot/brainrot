@@ -428,6 +428,15 @@ canvas.live{width:100%;max-width:84px;aspect-ratio:1;display:block}
       <div class="r2"><button id="pvGo">Iniciar votação</button><button class="s" id="pvEnd">Encerrar</button></div>
     </div>
 
+    <h2>Ranking</h2>
+    <div class="f">
+      <label for="rkName">Nome do jogador</label>
+      <input id="rkName" maxlength="14" autocomplete="off">
+      <div class="r2"><button class="s" id="rkHide">Tirar do ranking</button><button class="g" id="rkShow">Devolver</button></div>
+      <small class="ps">Quem for tirado some do ranking para todo mundo, mas continua jogando normalmente.</small>
+      <div id="rkHidList"></div>
+    </div>
+
     <h2>Reset data</h2>
     <div class="f">
       <label for="rsName">Nome do jogador</label>
@@ -814,11 +823,11 @@ $('logout').onclick=async()=>{
   try{if(FA)await FA.signOut()}catch(e){}
   location.reload();
 };
-let LASTRK=[],ADMR=null;
+let LASTRK=[],ADMR=null,RKH=[];
 function admTag(){const t=document.createElement('span');t.className='admtag';t.textContent='ADM';return t}
 function showRank(docs){
   if(docs)LASTRK=docs;
-  const list=LASTRK.filter(d=>(d.data()||{}).v===2&&d.id!=='czz01'&&d.id!=='wbot').slice(0,10);
+  const list=LASTRK.filter(d=>(d.data()||{}).v===2&&d.id!=='czz01'&&d.id!=='wbot'&&!RKH.includes(d.id)).slice(0,10);
   const ol=$('rk');ol.textContent='';
   const a=document.createElement('li');a.className='admrow';
   const ap=document.createElement('span'),an=document.createElement('span'),aw=document.createElement('b');
@@ -949,6 +958,16 @@ function claim(q){
   if(got.length){save();draw();pushRank(true);cloud();say(got.length>2?`Você recebeu ${got.length} brainrots de presente!`:`Você recebeu ${got.join(' e ')}!`,'🎁')}
 }
 function lastAnn(){try{return localStorage.getItem('brainrot-ann')}catch(e){return null}}
+function renderHidden(){
+  const el=$('rkHidList');if(!el)return;el.textContent='';
+  RKH.forEach(k=>{
+    const row=document.createElement('div');row.className='dexr';row.style.setProperty('--rc','#ff4fa3');
+    const n=document.createElement('span');n.className='nm';n.textContent=k+' (escondido)';
+    const b=document.createElement('button');b.className='g';b.textContent='Devolver';
+    b.onclick=()=>DB.doc('admin/rkhide').set({keys:RKH.filter(x=>x!==k)}).catch(()=>{});
+    row.append(n,b);el.append(row);
+  });
+}
 function applyReset(r){
   if(!ready||!r||!(+r.ts>0)||+r.ts<=(S.rs||0))return;
   const nm=S.name;S=DEF();S.name=nm;S.rs=+r.ts;
@@ -958,6 +977,7 @@ function applyReset(r){
 }
 function listen(db){
   onlineSetup(db);usesFeed(db);
+  db.doc('admin/rkhide').onSnapshot(sn=>{RKH=sn.exists&&Array.isArray((sn.data()||{}).keys)?sn.data().keys:[];showRank();if($('rkHidList'))renderHidden()},()=>{});
   trListen(db);
   db.doc('admin/announce').onSnapshot(sn=>{
     if(!sn.exists)return;const v=sn.data()||{},ts=+v.ts||0;
@@ -1335,6 +1355,24 @@ function buildAdm(){
   A('pvEnd',async()=>{if(!EV.poll){$('aMsg').textContent='Não há votação.';return}await DB.doc('admin/poll').set(Object.assign({},EV.poll,{until:Date.now()}));$('aMsg').textContent='Votação encerrada.'});
   A('tmGo',async()=>{const nm2=$('tmName').value.trim();if(!nm2){$('aMsg').textContent='Digite o nome do timer.';return}const n=Date.now();await DB.doc('admin/timer').set({name:nm2,color:$('tmCol').value,until:n+$('tmMin').value*60000,ts:n});$('aMsg').textContent=`Timer "${nm2}" iniciado por ${$('tmMin').value} min.`});
   A('tmEnd',async()=>{await DB.doc('admin/timer').set({name:'',color:'#ffffff',until:0,ts:Date.now()});$('aMsg').textContent='Timer encerrado.'});
+  const setHide=async keys=>{await DB.doc('admin/rkhide').set({keys})};
+  A('rkHide',async()=>{
+    const nm2=$('rkName').value.trim(),key=accKey(nm2);
+    if(!nm2){$('aMsg').textContent='Digite o nome do jogador.';return}
+    if(key==='czz01'){$('aMsg').textContent='Não dá para tirar o admin do ranking.';return}
+    const sn=await DB.doc('accounts/'+key).get();
+    if(!sn.exists){$('aMsg').textContent='Jogador não encontrado.';return}
+    await setHide(Array.from(new Set(RKH.concat(key))));
+    $('aMsg').textContent=`${nm2} foi tirado do ranking.`;$('rkName').value='';
+  });
+  A('rkShow',async()=>{
+    const key=accKey($('rkName').value);
+    if(!key){$('aMsg').textContent='Digite o nome do jogador.';return}
+    if(!RKH.includes(key)){$('aMsg').textContent='Esse jogador não está escondido.';return}
+    await setHide(RKH.filter(k=>k!==key));
+    $('aMsg').textContent='Jogador devolvido ao ranking.';$('rkName').value='';
+  });
+  renderHidden();
   let rsArm='';
   A('rsGo',async()=>{
     const nm2=$('rsName').value.trim(),key=accKey(nm2);
