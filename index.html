@@ -224,6 +224,10 @@ button.g{background:var(--cyan);box-shadow:0 4px 0 #1a8da0}
 .tbox{width:100%;text-align:center;font-family:Bungee,Impact,sans-serif;text-shadow:0 2px 4px #000,0 0 10px #000}
 .tbox .tn{font-size:20px;line-height:1.2}
 .tbox .tt{font-size:28px;color:#fff;line-height:1.2}
+.chip2.frc{font-size:14px;animation:frp 1.4s ease-in-out infinite}
+.chip2.frc .frn{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:18px;color:#ffd23f;text-shadow:0 0 8px #ff4fa3}
+@keyframes frp{0%,100%{box-shadow:0 0 6px var(--c)}50%{box-shadow:0 0 20px var(--c)}}
+@media (prefers-reduced-motion:reduce){.chip2.frc{animation:none}}
 .chip2{background:#1c1230;border:2px solid var(--c);border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px}
 #ann{position:fixed;left:12px;right:12px;top:calc(14vh + env(safe-area-inset-top,0px));z-index:30;max-width:536px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;pointer-events:none;font-family:Bungee,Impact,sans-serif;font-size:20px;line-height:1.25;text-shadow:0 2px 4px #000,0 0 10px #000,0 0 18px rgba(0,0,0,.8)}
 .annl{overflow-wrap:anywhere;animation:annin .35s ease-out}
@@ -476,6 +480,15 @@ canvas.live{width:100%;max-width:84px;aspect-ratio:1;display:block}
       <div class="r2"><button id="pvGo">Iniciar votação</button><button class="s" id="pvEnd">Encerrar</button></div>
     </div>
 
+    <h2>Force roll</h2>
+    <div class="f">
+      <label for="frBr">Brainrot</label><select id="frBr"></select>
+      <div class="r2"><div style="flex:1"><label for="frP">Chance extra (%)</label><input id="frP" type="number" min="1" max="100" value="10"></div><div style="flex:1"><label for="frMax">Limite de jogadores</label><input id="frMax" type="number" min="1" max="10000" value="10"></div></div>
+      <small class="ps">Cada giro tem essa chance de já vir o brainrot escolhido. Quando o limite de jogadores pegar, a chance extra acaba. Cada jogador só conta uma vez.</small>
+      <div class="r2"><button id="frGo">Ativar force roll</button><button class="s" id="frEnd">Encerrar</button></div>
+      <div class="ps" id="frSt"></div>
+    </div>
+
     <h2>Ranking</h2>
     <div class="f">
       <label for="rkName">Nome do jogador</label>
@@ -709,7 +722,38 @@ const UPS=[
  {k:'disc',n:'Giro barato',d:l=>`Giro custa $${Math.max(20,Math.round(100*Math.pow(.93,l)))} (nível ${l})`,c:l=>Math.round(300*Math.pow(2,l)),max:8}
 ];
 
+let FR=null,FH=new Set(),FN=0,FRU=null,FRFirst=true;
+const frLeft=()=>FR?Math.max(0,(+FR.max||0)-FN):0;
+const frActive=()=>!!(FR&&FR.on&&B[+FR.id]&&frLeft()>0);
+function frBoost(){
+  if(!frActive()||!uid||FH.has(uid))return null;
+  return Math.random()<(+FR.p||0)/100?B[+FR.id]:null;
+}
+function frHit(b){
+  if(!ready||!frActive()||b.id!==+FR.id||FH.has(uid))return;
+  FH.add(uid);FN++;hud();
+  DB.doc('forcehits/'+FR.ts+'_'+uid).set({f:String(FR.ts),u:uid,name:S.name,ts:Date.now()}).catch(()=>{FH.delete(uid);FN--;hud()});
+}
+function frSetup(db){
+  db.doc('admin/force').onSnapshot(sn=>{
+    const d=sn.exists?sn.data():null,old=FR;
+    FR=d&&d.on?d:null;
+    if(!FR||!old||String(old.ts)!==String(FR.ts)){FN=0;FH=new Set();FRFirst=true;if(FRU){FRU();FRU=null}
+      if(FR){
+        if(!old||String(old.ts)!==String(FR.ts)){if(Date.now()-(+FR.ts||0)<600000&&B[+FR.id])say(`FORCE ROLL: ${B[+FR.id].n}! Chance extra de pegar. Restam ${FR.max}.`,'🎯')}
+        FRU=db.collection('forcehits').where('f','==',String(FR.ts)).onSnapshot(q=>{
+          const ids=new Set(),wasFirst=FRFirst;
+          q.docs.forEach(x=>{const v=x.data()||{};ids.add(v.u);if(!FRFirst&&!FH.has(v.u)&&v.u!==uid&&B[+FR.id]){say(`${String(v.name||'Alguém').slice(0,14)} pegou ${B[+FR.id].n}! Restam ${Math.max(0,(+FR.max||0)-q.docs.length)}.`,'🎯')}});
+          FH=ids;FN=q.docs.length;FRFirst=false;hud();
+          if(!wasFirst&&FN>=(+FR.max||0)&&FN>0)say(`Force roll encerrado: todos os ${B[+FR.id].n} foram pegos!`,'🏁');
+        },()=>{});
+      }
+    }
+    hud();
+  },()=>{});
+}
 function roll(){
+  const fb=frBoost();if(fb)return fb;
   const f=1+.12*S.luck;
   const L=curLuck(),ws=B.map(b=>RAR[b.r].w*Math.pow(f,b.r)*(b.r>0?Math.pow(L,.4+.2*b.r):1)/RAW.filter(x=>x[0]===b.r).length);
   let t=ws.reduce((a,b)=>a+b,0),x=Math.random()*t;
@@ -735,6 +779,7 @@ function spin(){
   setTimeout(()=>{
     S.inv.push({u:S.uid++,id:win.id,m:wm||undefined,t:wt||undefined});S.seen[win.id]=1;
     const it0=S.inv[S.inv.length-1],sv0=sv(it0),sold=autoSellCheck(it0);
+    frHit(win);
     if(win.r===7)ogShow(win,wm,wt,sold);
     const r=RAR[win.r];
     $('res').innerHTML=`${liveEl(win,'big',wm,wt)}<span class="pop" style="display:inline-block"><b style="color:${r.tc||r.c}">${wm?MUT[wm].n+' ':''}${win.n}</b></span><br>${r.n}${wm?' · '+MUT[wm].n+' x'+MUT[wm].m:''}${wt?' · '+TR[wt[0]].e+' '+TR[wt[0]].n:''} · rende $${fmt(win.inc*mm(wm)*tm(wt))}/s${sold?' · 💰 vendido por $'+fmt(sv0):''}`;if($('mIdx').classList.contains('open'))renderDex();
@@ -957,6 +1002,7 @@ function hud(){
   const n=Date.now();let o='';
   if(EV.luck&&EV.luck.until>n)o+=`<span class="chip2" style="--c:#6fe07a">🍀 Luck x${+EV.luck.m||1} · ${mmss(EV.luck.until-n)}</span>`;
   Object.keys(TR).forEach(k=>{const t=EV.tr[k];if(t&&t.until>n)o+=`<span class="chip2" style="--c:${TR[k].c}">${TR[k].e} Evento ${TR[k].n} · ${mmss(t.until-n)}</span>`});
+  if(frActive()){const b=B[+FR.id],r=RAR[b.r];o=`<span class="chip2 frc" style="--c:${r.tc&&r.c==='#000000'?'#ffffff':r.c}">🎯 FORCE ROLL: <b>${esc(b.n)}</b> · restam <b class="frn">${frLeft()}</b>/${+FR.max}</span>`+o}
   const tm2=EV.timer;
   if(tm2&&tm2.until>n){const col=/^#[0-9a-fA-F]{6}$/.test(tm2.color||'')?tm2.color:'#ffffff';o=`<div class="tbox"><div class="tn" style="color:${col}">${esc(String(tm2.name||'').slice(0,30))}</div><div class="tt">${mmss(tm2.until-n)}</div></div>`+o}
   if($('hud').innerHTML!==o)$('hud').innerHTML=o;
@@ -1025,6 +1071,7 @@ function applyReset(r){
   say('Seus dados foram resetados pelo ADM.','⚠️');
 }
 function listen(db){
+  frSetup(db);
   onlineSetup(db);usesFeed(db);
   db.doc('admin/rkhide').onSnapshot(sn=>{RKH=sn.exists&&Array.isArray((sn.data()||{}).keys)?sn.data().keys:[];showRank();if($('rkHidList'))renderHidden()},()=>{});
   trListen(db);
@@ -1437,6 +1484,7 @@ function buildAdm(){
   $('gBr').innerHTML=RAR.map((r,i)=>`<optgroup label="${r.n}">`+B.filter(b=>b.r===i).map(b=>`<option value="${b.id}">${b.n}</option>`).join('')+'</optgroup>').join('');
   $('gMut').innerHTML='<option value="">Sem mutação</option>'+opt(Object.keys(MUT),k=>`<option value="${k}">${MUT[k].n} (x${MUT[k].m})</option>`);
   $('gTr').innerHTML=opt(Object.keys(TR),k=>`<label><input type="checkbox" value="${k}"> ${TR[k].e} ${TR[k].n}</label>`);
+  $('frBr').innerHTML=$('gBr').innerHTML;
   $('cBr').innerHTML=$('gBr').innerHTML;$('cMut').innerHTML=$('gMut').innerHTML;$('cTr').innerHTML=$('gTr').innerHTML;
   $('cExp').innerHTML=[[0,'Sem validade'],[60,'1 hora'],[1440,'24 horas'],[10080,'7 dias']].map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('');
   const A=(id,fn)=>$(id).onclick=async()=>{if(!ready){$('aMsg').textContent='Entre no Claude para usar o admin.';return}try{await fn()}catch(e){$('aMsg').textContent='Sem permissão ou erro. Só o dono da página pode usar o admin.'}};
@@ -1458,6 +1506,15 @@ function buildAdm(){
   A('pvEnd',async()=>{if(!EV.poll){$('aMsg').textContent='Não há votação.';return}await DB.doc('admin/poll').set(Object.assign({},EV.poll,{until:Date.now()}));$('aMsg').textContent='Votação encerrada.'});
   A('tmGo',async()=>{const nm2=$('tmName').value.trim();if(!nm2){$('aMsg').textContent='Digite o nome do timer.';return}const n=Date.now();await DB.doc('admin/timer').set({name:nm2,color:$('tmCol').value,until:n+$('tmMin').value*60000,ts:n});$('aMsg').textContent=`Timer "${nm2}" iniciado por ${$('tmMin').value} min.`});
   A('tmEnd',async()=>{await DB.doc('admin/timer').set({name:'',color:'#ffffff',until:0,ts:Date.now()});$('aMsg').textContent='Timer encerrado.'});
+  A('frGo',async()=>{
+    const id=+$('frBr').value,p=Math.min(100,Math.max(1,+$('frP').value||10)),max=Math.min(10000,Math.max(1,Math.floor(+$('frMax').value||10)));
+    await DB.doc('admin/force').set({id,p,max,on:true,ts:Date.now()});
+    $('aMsg').textContent=`Force roll ativado: ${B[id].n}, +${p}% de chance, limite ${max} jogadores.`;
+  });
+  A('frEnd',async()=>{
+    if(!FR){$('aMsg').textContent='Não há force roll ativo.';return}
+    await DB.doc('admin/force').set(Object.assign({},FR,{on:false}));$('aMsg').textContent='Force roll encerrado.';
+  });
   const setHide=async keys=>{await DB.doc('admin/rkhide').set({keys})};
   A('rkHide',async()=>{
     const nm2=$('rkName').value.trim(),key=accKey(nm2);
