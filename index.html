@@ -228,6 +228,12 @@ button.g{background:var(--cyan);box-shadow:0 4px 0 #1a8da0}
 .chip2.frc .frn{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:18px;color:#ffd23f;text-shadow:0 0 8px #ff4fa3}
 @keyframes frp{0%,100%{box-shadow:0 0 6px var(--c)}50%{box-shadow:0 0 20px var(--c)}}
 @media (prefers-reduced-motion:reduce){.chip2.frc{animation:none}}
+.rk li .bbtn{padding:4px 10px;font-size:12px;box-shadow:none}
+.bgrid{grid-template-columns:repeat(2,1fr)}
+@media (min-width:560px){.bgrid{grid-template-columns:repeat(4,1fr)}}
+.bcell{display:flex;flex-direction:column;gap:4px;min-width:0}
+.bcell .trc{min-height:120px}
+.bcell button{padding:6px;font-size:12px}
 .chip2{background:#1c1230;border:2px solid var(--c);border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px}
 #ann{position:fixed;left:12px;right:12px;top:calc(14vh + env(safe-area-inset-top,0px));z-index:30;max-width:536px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;pointer-events:none;font-family:Bungee,Impact,sans-serif;font-size:20px;line-height:1.25;text-shadow:0 2px 4px #000,0 0 10px #000,0 0 18px rgba(0,0,0,.8)}
 .annl{overflow-wrap:anywhere;animation:annin .35s ease-out}
@@ -437,6 +443,16 @@ canvas.live{width:100%;max-width:84px;aspect-ratio:1;display:block}
     </div>
   </div>
 </div>
+<div class="modal" id="mBase" role="dialog" aria-modal="true" aria-labelledby="tBase">
+  <div class="sheet wide">
+    <div class="bar"><h2 id="tBase">Base</h2><button class="s" data-close="mBase">Fechar</button></div>
+    <div class="ps" id="bMsg" role="status"></div>
+    <div class="r2" style="margin:6px 0"><button class="g" id="bRef">Atualizar</button></div>
+    <div class="trslots bgrid" id="bItems"></div>
+    <h3 class="trh">Excluídos (dá para desfazer)</h3>
+    <div class="trslots bgrid" id="bDel"></div>
+  </div>
+</div>
 <div class="modal" id="mAdm" role="dialog" aria-modal="true" aria-labelledby="tAdm">
   <div class="sheet">
     <div class="bar"><h2 id="tAdm">Painel Admin</h2><button class="s" data-close="mAdm">Fechar</button></div>
@@ -493,7 +509,7 @@ canvas.live{width:100%;max-width:84px;aspect-ratio:1;display:block}
     <div class="f">
       <label for="rkName">Nome do jogador</label>
       <input id="rkName" maxlength="14" autocomplete="off">
-      <div class="r2"><button class="s" id="rkHide">Tirar do ranking</button><button class="g" id="rkShow">Devolver</button></div>
+      <div class="r2"><button class="s" id="rkHide">Tirar do ranking</button><button class="g" id="rkShow">Devolver</button><button class="g" id="rkBase">Ver base</button></div>
       <small class="ps">Quem for tirado some do ranking para todo mundo, mas continua jogando normalmente.</small>
       <div id="rkHidList"></div>
     </div>
@@ -932,7 +948,9 @@ function showRank(docs){
   list.forEach((d,i)=>{const v=d.data()||{},li=document.createElement('li');if(d.id===uid)li.className='me';
     const p=document.createElement('span'),n=document.createElement('span'),w=document.createElement('b');
     p.className='p';p.textContent=i+1;n.className='nm';n.textContent=String(v.name||'Jogador')+(d.id===uid?' (você)':'');w.textContent='$'+fmt(+v.ips||0)+'/s';
-    li.append(p,n,w);ol.append(li)});
+    li.append(p,n,w);
+    if(isOwner){const bb=document.createElement('button');bb.className='g bbtn';bb.textContent='Base';bb.onclick=()=>openBase(d.id,String(v.name||d.id));li.append(bb)}
+    ol.append(li)});
 }
 const mmss=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const POLLS={votes:{},seen:new Set(),first:true,unsub:null,pid:null,sig:''};
@@ -1063,9 +1081,79 @@ function renderHidden(){
     row.append(n,b);el.append(row);
   });
 }
+let BASE=null;
+async function openBase(key,name){
+  if(!isOwner||!ready)return;
+  BASE={key,name,inv:[],eq:[],cmd:{removed:[],restore:[]},rsDone:[],ok:false};
+  $('tBase').textContent='Base de '+name;$('bMsg').textContent='Carregando...';$('bItems').textContent='';$('bDel').textContent='';
+  openM('mBase');
+  await loadBase();
+}
+async function loadBase(){
+  if(!BASE)return;
+  try{
+    const [sv2,cm]=await Promise.all([DB.doc('saves/'+BASE.key).get(),DB.doc('admin/base_'+BASE.key).get()]);
+    if(!sv2.exists){$('bMsg').textContent='Esse jogador não tem save ainda.';return}
+    const o=JSON.parse((sv2.data()||{}).save||'{}');
+    BASE.inv=Array.isArray(o.inv)?o.inv:[];BASE.eq=Array.isArray(o.eq)?o.eq:[];BASE.rsDone=Array.isArray(o.rsDone)?o.rsDone:[];
+    const c=cm.exists?cm.data()||{}:{};BASE.cmd={removed:Array.isArray(c.removed)?c.removed:[],restore:Array.isArray(c.restore)?c.restore:[]};
+    BASE.ok=true;renderBase();
+  }catch(e){$('bMsg').textContent='Não foi possível carregar a base.'}
+}
+function renderBase(){
+  if(!BASE||!BASE.ok)return;
+  const rm=new Set(BASE.cmd.removed.map(r=>r.u));
+  const items=BASE.inv.filter(x=>!rm.has(x.u));
+  const pend=BASE.cmd.restore.filter(r=>!BASE.rsDone.includes(r.rid));
+  $('bMsg').textContent=`${items.length} brainrot(s) na base. O que você exclui some na hora se o jogador estiver online, ou quando ele entrar.`;
+  $('bItems').innerHTML=items.length?items.map(x=>`<div class="bcell">${trCard({id:x.id,m:x.m,t:x.t})}${BASE.eq.includes(x.u)?'<div class="ps">⭐ equipado</div>':''}<button class="s" data-bdel="${x.u}">Excluir</button></div>`).join('')
+    :'<div class="empty">Base vazia.</div>';
+  const dels=BASE.cmd.removed.map(r=>`<div class="bcell">${trCard(r)}<button class="g" data-bund="${r.u}">Desfazer</button></div>`);
+  const pnd=pend.map(r=>`<div class="bcell">${trCard(r)}<div class="ps">⏳ volta quando ele entrar</div></div>`);
+  $('bDel').innerHTML=dels.concat(pnd).join('')||'<div class="empty">Nada excluído.</div>';
+}
+async function baseSave(){
+  const c=BASE.cmd;c.removed=c.removed.slice(-200);c.restore=c.restore.slice(-200);
+  await DB.doc('admin/base_'+BASE.key).set({removed:c.removed,restore:c.restore,ts:Date.now()});
+}
+async function baseDel(u){
+  if(!BASE||!BASE.ok)return;
+  const it=BASE.inv.find(x=>x.u===u);if(!it||BASE.cmd.removed.some(r=>r.u===u))return;
+  BASE.cmd.removed.push({u,id:it.id,m:it.m||null,t:it.t||[],at:Date.now()});
+  try{await baseSave();renderBase()}catch(e){BASE.cmd.removed.pop();$('bMsg').textContent='Não foi possível excluir. Tente de novo.'}
+}
+async function baseUndo(u){
+  if(!BASE||!BASE.ok)return;
+  const r=BASE.cmd.removed.find(x=>x.u===u);if(!r)return;
+  const old=JSON.parse(JSON.stringify(BASE.cmd));
+  BASE.cmd.removed=BASE.cmd.removed.filter(x=>x.u!==u);
+  BASE.cmd.restore.push({rid:Date.now()+'_'+u,u,id:r.id,m:r.m||null,t:r.t||[]});
+  try{await baseSave();renderBase()}catch(e){BASE.cmd=old;$('bMsg').textContent='Não foi possível desfazer. Tente de novo.'}
+}
+$('bItems').addEventListener('click',e=>{const b=e.target.closest('[data-bdel]');if(b)baseDel(+b.dataset.bdel)});
+$('bDel').addEventListener('click',e=>{const b=e.target.closest('[data-bund]');if(b)baseUndo(+b.dataset.bund)});
+$('bRef').onclick=loadBase;
+function applyBase(d){
+  if(!ready||!d)return;
+  S.rmDone=S.rmDone||[];S.rsDone=S.rsDone||[];let ch=false;
+  (d.removed||[]).forEach(r=>{
+    if(S.rmDone.includes(r.u))return;S.rmDone.push(r.u);
+    const i=S.inv.findIndex(x=>x.u===r.u&&x.id===r.id);
+    if(i>=0){S.inv.splice(i,1);S.eq=S.eq.filter(q=>q!==r.u);ch=true}
+  });
+  (d.restore||[]).forEach(r=>{
+    if(S.rsDone.includes(r.rid))return;S.rsDone.push(r.rid);
+    if(!S.rmDone.includes(r.u)||!B[+r.id])return;
+    const it={u:S.uid++,id:+r.id};if(r.m&&MUT[r.m])it.m=r.m;
+    const t=(Array.isArray(r.t)?r.t:[]).filter(k=>TR[k]);if(t.length)it.t=t;
+    S.inv.push(it);ch=true;
+  });
+  S.rmDone=S.rmDone.slice(-500);S.rsDone=S.rsDone.slice(-500);
+  if(ch){save();cloud();pushRank(true);draw();say('Um administrador alterou a sua base.','⚠️')}
+}
 function applyReset(r){
   if(!ready||!r||!(+r.ts>0)||+r.ts<=(S.rs||0))return;
-  const nm=S.name;S=DEF();S.name=nm;S.rs=+r.ts;
+  const nm=S.name,rd=S.rmDone,sd=S.rsDone;S=DEF();S.name=nm;S.rs=+r.ts;S.rmDone=rd;S.rsDone=sd;
   if(TD)trCancel('reset');
   save();cloud();pushRank(true);draw();
   say('Seus dados foram resetados pelo ADM.','⚠️');
@@ -1516,6 +1604,7 @@ function buildAdm(){
     await DB.doc('admin/force').set(Object.assign({},FR,{on:false}));$('aMsg').textContent='Force roll encerrado.';
   });
   const setHide=async keys=>{await DB.doc('admin/rkhide').set({keys})};
+  $('rkBase').onclick=()=>{const k=accKey($('rkName').value);if(!k){$('aMsg').textContent='Digite o nome do jogador.';return}openBase(k,$('rkName').value.trim())};
   A('rkHide',async()=>{
     const nm2=$('rkName').value.trim(),key=accKey(nm2);
     if(!nm2){$('aMsg').textContent='Digite o nome do jogador.';return}
@@ -1607,6 +1696,7 @@ async function enter(key,name,init){
   $('bAdm').hidden=!isOwner;
   draw();pushRank(true);dirty=true;cloud();listen(DB);loadCounts();botStart();
   DB.doc('admin/reset_'+key).onSnapshot(sn=>{if(sn.exists)applyReset(sn.data())},()=>{});
+  DB.doc('admin/base_'+key).onSnapshot(sn=>{if(sn.exists)applyBase(sn.data())},()=>{});
   DB.doc('ranking/czz01').onSnapshot(sn=>{ADMR=sn.exists?sn.data():null;showRank()},()=>{});
   DB.collection('ranking').orderBy('ips','desc').limit(40).onSnapshot(q=>showRank(q.docs),()=>{$('rkmsg').textContent='Não foi possível carregar o ranking.'});
 }
