@@ -247,6 +247,13 @@ button.g{background:var(--cyan);box-shadow:0 4px 0 #1a8da0}
 .live{position:relative;display:flex;align-items:center;gap:8px;margin:8px auto 2px;max-width:520px;padding:5px 14px;border-radius:10px;background:linear-gradient(180deg,#1b1b1f,#0c0c0f);border:2px solid #ff7a00;box-shadow:0 0 12px rgba(255,122,0,.55),inset 0 0 0 1px rgba(255,200,100,.25);overflow:hidden}
 .live::before,.live::after{content:'';position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#e6e6e6,#666)}
 .live::before{left:4px}.live::after{right:4px}
+.live{flex-direction:column;align-items:stretch;gap:3px;padding:5px 16px}
+.ll{display:flex;flex-direction:column;gap:1px;min-width:0}
+.lrow{font-weight:800;font-size:12px;line-height:1.5;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow .lo{color:#ff9d2e}
+.lrow.cd .n{color:#3de8ff}
+.lrow small{color:#9aa4b2;font-weight:600;margin-left:6px}
+.cdtag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:5px;background:#3de8ff;color:#06293a;font-family:Bungee,Impact,sans-serif;font-size:9px;letter-spacing:.05em;vertical-align:middle}
 .lv{display:inline-flex;align-items:center;gap:5px;font-family:Bungee,Impact,sans-serif;font-size:11px;color:#ff7a00;letter-spacing:.06em;white-space:nowrap;margin-left:4px}
 .lvd{width:8px;height:8px;border-radius:50%;background:#ff3d3d;box-shadow:0 0 8px #ff3d3d;animation:recb 1s steps(1) infinite}
 .lt{flex:1;min-width:0;font-weight:800;font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:ltin .5s ease-out}
@@ -322,7 +329,7 @@ canvas.live{width:100%;max-width:84px;aspect-ratio:1;display:block}
 </head>
 <body>
 <div class="w">
-  <div id="topbar"><div id="live" class="live" hidden><span class="lv"><i class="lvd"></i>LIVE SPAWN</span><span class="lt" id="liveT"></span></div><div id="hud"></div></div>
+  <div id="topbar"><div id="live" class="live" hidden><span class="lv"><i class="lvd"></i>LIVE SPAWN</span><div class="ll" id="liveL"></div></div><div id="hud"></div></div>
   <div class="top">
     <div><h1>Brainrot Rng</h1><div class="onl" title="Jogadores online agora"><span class="dot on"></span><b id="onN">0</b> online</div><div class="meb" id="me"></div></div>
     <div class="stat"><div class="money" id="money"></div><div class="ps" id="ps"></div></div>
@@ -1023,17 +1030,18 @@ function admTag(){const t=document.createElement('span');t.className='admtag';t.
 let LIVE=[],LIVEI=0,LIVETOP=0,LIVEINIT=false;
 const agoTxt=ts=>{const m=Math.floor((Date.now()-ts)/60000);return m<1?'agora':m<60?`há ${m} min`:m<1440?`há ${Math.floor(m/60)} h`:`há ${Math.floor(m/1440)} d`};
 function renderLive(isNew){
-  const el=$('live'),t=$('liveT');if(!el)return;
+  const el=$('live'),box=$('liveL');if(!el)return;
   if(!ready){el.hidden=true;return}
   el.hidden=false;
-  const e=LIVE.length?LIVE[LIVEI%LIVE.length]:null,b=e&&B[+e.id];
-  t.style.animation='none';void t.offsetWidth;t.style.animation='';
-  if(!b){t.innerHTML='aguardando alguém tirar um <b class="lo">OG</b>...';return}
-  const mu=e.m&&MUT[e.m]?MUT[e.m].n+' ':'';
-  t.innerHTML=`<b>${esc(String(e.name||'?').slice(0,14))}</b> pegou <b class="lo">${esc(mu+b.n)}</b><small>${agoTxt(+e.ts||0)}</small>`;
+  const rows=LIVE.filter(e=>B[+e.id]).slice(0,3);
+  if(!rows.length){box.innerHTML='<div class="lrow">aguardando alguém tirar um <b class="lo">OG</b>...</div>';return}
+  box.innerHTML=rows.map(e=>{
+    const b=B[+e.id],mu=e.m&&MUT[e.m]?MUT[e.m].n+' ':'',cd=e.via==='code';
+    return `<div class="lrow${cd?' cd':''}"><b class="n">${esc(String(e.name||'?').slice(0,14))}</b> pegou <b class="lo">${esc(mu+b.n)}</b>${cd?'<span class="cdtag">CÓDIGO</span>':''}<small>${agoTxt(+e.ts||0)}</small></div>`;
+  }).join('');
   if(isNew){el.classList.remove('new');void el.offsetWidth;el.classList.add('new')}
 }
-setInterval(()=>{if(LIVE.length){LIVEI++;renderLive(false)}},4000);
+setInterval(()=>renderLive(false),30000);
 function liveSetup(db){
   db.collection('livespawn').orderBy('ts','desc').limit(3).onSnapshot(q=>{
     LIVE=q.docs.map(d=>d.data()||{});
@@ -1042,7 +1050,7 @@ function liveSetup(db){
     renderLive(isNew);
   },()=>{});
 }
-function liveSend(b,m){DB.doc('livespawn/'+Date.now()+'_'+uid).set({u:uid,name:S.name,id:b.id,m:m||null,ts:Date.now()}).catch(()=>{})}
+function liveSend(b,m,via){DB.doc('livespawn/'+Date.now()+'_'+uid).set({u:uid,name:S.name,id:b.id,m:m||null,via:via||null,ts:Date.now()}).catch(()=>{})}
 function showRank(docs){
   if(docs)LASTRK=docs;
   const list=LASTRK.filter(d=>(d.data()||{}).v===2&&d.id!=='czz01'&&d.id!=='wbot'&&!RKH.includes(d.id)).slice(0,10);
@@ -1651,6 +1659,7 @@ async function redeem(){
     const q=Math.min(50,Math.max(1,Math.floor(+v.q||1)));
     for(let i=0;i<q;i++){const it={u:S.uid++,id:b.id};if(v.m&&MUT[v.m])it.m=v.m;const t=(Array.isArray(v.t)?v.t:[]).filter(k=>TR[k]);if(t.length)it.t=t;S.inv.push(it)}
     S.seen[b.id]=1;S.codes.push(h);save();draw();pushRank(true);cloud();
+    if(b.r===7)liveSend(b,v.m||null,'code');
     $('cdIn').value='';msg.textContent='Código resgatado! Você ganhou '+rwText(v)+'.';say(S.name+' resgatou um código: '+rwText(v),'🎁');
   }catch(e){msg.textContent='Não foi possível resgatar agora. Tente de novo.'}
   finally{cdBusy=false}
