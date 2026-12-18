@@ -278,6 +278,9 @@ button.g{background:var(--cyan);box-shadow:0 4px 0 #1a8da0}
 .bcell{display:flex;flex-direction:column;gap:4px;min-width:0}
 .bcell .trc{min-height:120px}
 .bcell button{padding:6px;font-size:12px}
+.f .bkrow{display:flex;align-items:center;gap:8px;background:var(--panel2);border-radius:10px;padding:8px 10px;margin-bottom:6px;color:var(--ink);font-size:14px}
+.f .bkrow input{width:auto}
+.bkrow .nm{flex:1;min-width:0}
 .chip2{background:#1c1230;border:2px solid var(--c);border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px}
 #ann{position:fixed;left:12px;right:12px;top:calc(14vh + env(safe-area-inset-top,0px));z-index:30;max-width:536px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;pointer-events:none;font-family:Bungee,Impact,sans-serif;font-size:20px;line-height:1.25;text-shadow:0 2px 4px #000,0 0 10px #000,0 0 18px rgba(0,0,0,.8)}
 .annl{overflow-wrap:anywhere;animation:annin .35s ease-out}
@@ -349,6 +352,7 @@ canvas.live{width:100%;max-width:84px;aspect-ratio:1;display:block}
   <div id="ups"></div>
 
   <h2>Inventário</h2>
+  <button class="g" id="bBulk" style="width:100%;margin-bottom:8px">Vender em massa (escolher exceções)</button>
   <div class="chips" id="sellbar"></div>
   <div class="grid" id="inv"></div>
 
@@ -462,6 +466,20 @@ canvas.live{width:100%;max-width:84px;aspect-ratio:1;display:block}
       <input id="cdIn" maxlength="20" autocomplete="off" autocapitalize="characters">
       <button id="cdGo">Resgatar</button>
       <div class="ps" id="cdMsg" role="status"></div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="mBulk" role="dialog" aria-modal="true" aria-labelledby="tBulk">
+  <div class="sheet">
+    <div class="bar"><h2 id="tBulk">Vender em massa</h2><button class="s" data-close="mBulk">Fechar</button></div>
+    <div class="f">
+      <label>1. Escolha a raridade</label>
+      <div class="chips" id="bkR"></div>
+      <div class="cks"><label><input type="checkbox" id="bkInc"> Incluir os que têm mutação ou trait</label></div>
+      <label>2. Desmarque o que você quer guardar</label>
+      <div id="bkList"></div>
+      <div class="ps" id="bkSum"></div>
+      <button class="s" id="bkGo">Vender selecionados</button>
     </div>
   </div>
 </div>
@@ -651,7 +669,7 @@ const B=RAW.map((r,id)=>{const k=cnt[r[0]]=(cnt[r[0]]||0)+1-1+1;const kk=KO[r[1]
 
 const MUT={gold:{n:'Gold',m:2,p:.08,c:'#ffd23f'},candy:{n:'Candy',m:2.5,p:.05,c:'#ff9ad5'},diamond:{n:'Diamante',m:3,p:.03,c:'#7df9ff'},lava:{n:'Lava',m:4,p:.015,c:'#ff5a1f'},rainbow:{n:'Arco-íris',m:6,p:.005,c:'#ff6ad5',rb:1},galaxy:{n:'Galáxia',m:10,p:.001,c:'#6a3dff'}};
 const rollMut=()=>{const bo=Math.min(5,1+Math.log10(curLuck())*1.5);for(const[k,v]of Object.entries(MUT).sort((a,b)=>a[1].p-b[1].p))if(Math.random()<v.p*bo)return k;return null};
-const rollTrait=()=>{const bo=Math.min(5,1+Math.log10(curLuck())*1.5);if(Math.random()<.06*bo){const k=Object.keys(TR);return[k[Math.floor(Math.random()*k.length)]]}return null};
+const rollTrait=()=>null;
 const anyMut=()=>{const k=Object.keys(MUT);return k[Math.floor(Math.random()*k.length)]};
 const mm=m=>m&&MUT[m]?MUT[m].m:1;
 const val=x=>B[x.id].inc*mm(x.m)*tm(x.t),sv=x=>B[x.id].sell*mm(x.m)*tm(x.t);
@@ -1571,6 +1589,36 @@ function usesFeed(db){
     q.docChanges().forEach(c=>{if(c.type!=='added')return;const v=c.doc.data()||{};if(v.u===uid||!v.name)return;say(`${String(v.name).slice(0,14)} resgatou um código: ${String(v.rw||'').slice(0,40)}`,'🎁')});
   },()=>{});
 }
+
+/* ---------- vender em massa ---------- */
+const BK={r:-1,keep:new Set(),inc:false,arm:false,tm:0};
+const bkCands=()=>S.inv.filter(x=>B[x.id].r===BK.r&&!S.eq.includes(x.u)&&!isLocked(x.u)&&(BK.inc||(!x.m&&!(x.t&&x.t.length))));
+function bkRender(){
+  $('bkR').innerHTML=RAR.map((r,i)=>`<button class="chip dmb${BK.r===i?' on':''}" style="--rc:${r.c}" data-br="${i}">${r.n}</button>`).join('');
+  $('bkInc').checked=BK.inc;
+  const L=BK.r<0?[]:bkCands(),g={};
+  L.forEach(x=>{(g[x.id]=g[x.id]||[]).push(x)});
+  const ids=Object.keys(g).map(Number).sort((a,b)=>B[b].inc-B[a].inc);
+  $('bkList').innerHTML=BK.r<0?'<div class="empty">Escolha uma raridade.</div>':ids.length?ids.map(id=>{
+    const b=B[id],arr=g[id],tot=arr.reduce((a,x)=>a+sv(x),0);
+    return `<label class="bkrow"><input type="checkbox" data-bk="${id}" ${BK.keep.has(id)?'':'checked'}><span class="nm">${esc(b.n)} <small class="ps">x${arr.length}${arr.some(x=>x.m||(x.t&&x.t.length))?' · inclui mutados':''}</small></span><b class="inc">$${fmt(tot)}</b></label>`;
+  }).join(''):'<div class="empty">Nada para vender nessa raridade.</div>';
+  const sel=L.filter(x=>!BK.keep.has(x.id));
+  $('bkSum').textContent=BK.r<0?'':`${sel.length} brainrot(s) · $${fmt(sel.reduce((a,x)=>a+sv(x),0))}. Os equipados nunca são vendidos.`;
+  $('bkGo').disabled=!sel.length;
+  $('bkGo').textContent=BK.arm?'Confirmar venda de '+sel.length+'?':'Vender selecionados';
+}
+$('bBulk').onclick=()=>{BK.arm=false;bkRender();openM('mBulk')};
+$('bkR').addEventListener('click',e=>{const b=e.target.closest('[data-br]');if(!b)return;BK.r=+b.dataset.br;BK.keep=new Set();BK.arm=false;bkRender()});
+$('bkInc').onchange=()=>{BK.inc=$('bkInc').checked;BK.arm=false;bkRender()};
+$('bkList').addEventListener('change',e=>{const c=e.target.closest('[data-bk]');if(!c)return;const id=+c.dataset.bk;if(c.checked)BK.keep.delete(id);else BK.keep.add(id);BK.arm=false;bkRender()});
+$('bkGo').onclick=()=>{
+  const sel=bkCands().filter(x=>!BK.keep.has(x.id));if(!sel.length)return;
+  if(!BK.arm){BK.arm=true;bkRender();clearTimeout(BK.tm);BK.tm=setTimeout(()=>{BK.arm=false;bkRender()},5000);return}
+  const ids=new Set(sel.map(x=>x.u));let g=0;sel.forEach(x=>{g+=sv(x)});
+  S.inv=S.inv.filter(x=>!ids.has(x.u));S.money+=g;sfxSell();save();draw();
+  say(`${sel.length} brainrot(s) vendido(s) por $${fmt(g)}.`,'💰');BK.arm=false;bkRender();
+};
 
 /* ---------- animação de OG ---------- */
 const OGO={open:false,raf:0,tm:0,t0:0,tms:[]};
