@@ -281,6 +281,20 @@ button.g{background:var(--cyan);box-shadow:0 4px 0 #1a8da0}
 .f .bkrow{display:flex;align-items:center;gap:8px;background:var(--panel2);border-radius:10px;padding:8px 10px;margin-bottom:6px;color:var(--ink);font-size:14px}
 .f .bkrow input{width:auto}
 .bkrow .nm{flex:1;min-width:0}
+#dinv{position:fixed;top:calc(70px + env(safe-area-inset-top,0px));left:12px;right:12px;max-width:420px;margin:0 auto;z-index:45;background:linear-gradient(160deg,#2a0f5c,#4a2494);border:3px solid #3de8ff;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;text-align:center;font-weight:800;box-shadow:0 8px 26px rgba(0,0,0,.6)}
+#dinv .r2{display:flex;gap:6px}
+#dinv .r2 button{flex:1}
+.dgcols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.dgc{height:54px;border-radius:12px;border:3px solid rgba(255,255,255,.85);background:var(--cc);color:#111;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.dgc:disabled{opacity:.3}
+.dgdice{display:flex;justify-content:center;gap:10px;margin:14px 0}
+.die{width:62px;height:62px;border-radius:14px;background:var(--cc,#666);border:3px solid rgba(255,255,255,.85);box-shadow:0 6px 0 rgba(0,0,0,.35),inset 0 0 14px rgba(255,255,255,.35)}
+.die.roll{animation:dieroll .55s linear infinite}
+@keyframes dieroll{0%{transform:rotate3d(1,1,0,0deg) scale(1)}50%{transform:rotate3d(1,1,0,180deg) scale(1.15)}100%{transform:rotate3d(1,1,0,360deg) scale(1)}}
+.die.land{animation:trpop .35s}
+.die.win{outline:4px solid #fff;box-shadow:0 0 20px #fff}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:middle;border:2px solid #fff}
+@media (prefers-reduced-motion:reduce){.die.roll,.die.land{animation:none}}
 .chip2{background:#1c1230;border:2px solid var(--c);border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px}
 #ann{position:fixed;left:12px;right:12px;top:calc(14vh + env(safe-area-inset-top,0px));z-index:30;max-width:536px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;pointer-events:none;font-family:Bungee,Impact,sans-serif;font-size:20px;line-height:1.25;text-shadow:0 2px 4px #000,0 0 10px #000,0 0 18px rgba(0,0,0,.8)}
 .annl{overflow-wrap:anywhere;animation:annin .35s ease-out}
@@ -337,7 +351,7 @@ canvas.live{width:100%;max-width:84px;aspect-ratio:1;display:block}
     <div><h1>Brainrot Rng</h1><div class="onl" title="Jogadores online agora"><span class="dot on"></span><b id="onN">0</b> online</div><div class="meb" id="me"></div></div>
     <div class="stat"><div class="money" id="money"></div><div class="ps" id="ps"></div></div>
   </div>
-  <div class="nav"><button class="g" id="bIdx">Index</button><button class="g" id="bRk">Ranking</button><button class="g" id="bCode">Código</button><button class="g" id="bTrade">Troca</button><button class="g" id="bSug">Sugestão</button><button class="s" id="bAdm" hidden>Admin</button></div>
+  <div class="nav"><button class="g" id="bIdx">Index</button><button class="g" id="bRk">Ranking</button><button class="g" id="bCode">Código</button><button class="g" id="bTrade">Troca</button><button class="g" id="bDice">Dice</button><button class="g" id="bSug">Sugestão</button><button class="s" id="bAdm" hidden>Admin</button></div>
   <div id="poll" class="poll" hidden></div>
   <div class="roll"><div class="pin"></div><div class="strip" id="strip"></div></div>
   <button class="spin" id="spin"></button>
@@ -466,6 +480,34 @@ canvas.live{width:100%;max-width:84px;aspect-ratio:1;display:block}
       <input id="cdIn" maxlength="20" autocomplete="off" autocapitalize="characters">
       <button id="cdGo">Resgatar</button>
       <div class="ps" id="cdMsg" role="status"></div>
+    </div>
+  </div>
+</div>
+<div id="dinv" hidden><span id="dinvt"></span><div class="r2"><button id="dinvY">Aceitar</button><button class="s" id="dinvN">Recusar</button></div></div>
+<div class="modal" id="mDice" role="dialog" aria-modal="true" aria-labelledby="tDice">
+  <div class="sheet wide">
+    <div class="bar"><h2 id="tDice">Dice 🎲</h2><button class="s" data-close="mDice">Fechar</button></div>
+    <div id="dgFind">
+      <div class="f">
+        <label for="dgQ">Procurar jogador</label>
+        <input id="dgQ" maxlength="14" autocomplete="off" placeholder="Digite o nome">
+        <div class="ps">Cada um aposta 1 brainrot e escolhe uma cor. 4 dados rolam, e quem tiver mais da sua cor leva os dois. Só dá para desafiar quem está online (bolinha verde).</div>
+      </div>
+      <div id="dgList"></div>
+    </div>
+    <div id="dgRoom" hidden>
+      <div class="trtop"><b id="dgWho"></b><span id="dgSt" class="ps"></span></div>
+      <div class="trduo">
+        <div class="trpan me"><h3>Você</h3><div id="dgMine"></div><div class="trbadge" id="dgMeB"></div></div>
+        <div class="trpan them"><h3 id="dgThemT"></h3><div id="dgTheirs"></div><div class="trbadge" id="dgThemB"></div></div>
+        <div class="trmid">VS</div>
+      </div>
+      <div id="dgDice" class="dgdice" hidden></div>
+      <div id="dgMsg" class="trcd"></div>
+      <div id="dgColors" class="dgcols" hidden></div>
+      <div class="r2" style="margin-top:10px"><button id="dgAcc">Confirmar aposta</button><button class="s" id="dgCancel">Cancelar</button></div>
+      <h3 class="trh" id="dgInvT">Escolha o brainrot que você quer apostar</h3>
+      <div class="trinv" id="dgInv"></div>
     </div>
   </div>
 </div>
@@ -679,7 +721,7 @@ const trTag=x=>{const a=(x.t||[]).filter(k=>TR[k]);return a.length?`<div class="
 const EV={luck:null,tr:{},ann:0,said:{},timer:null,poll:null};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const curLuck=()=>EV.luck&&EV.luck.until>Date.now()?(+EV.luck.m||1):1;
-const DEF=()=>({as:{on:false,r:[0],keep:true},rs:0,trades:[],codes:[],sch:[],ev:[],claimed:[],seen:{},money:150,inv:[],eq:[],luck:0,inc:0,disc:0,uid:1,spd:0,ts:0,name:'Jogador'+Math.floor(100+Math.random()*900)});
+const DEF=()=>({dice:[],as:{on:false,r:[0],keep:true},rs:0,trades:[],codes:[],sch:[],ev:[],claimed:[],seen:{},money:150,inv:[],eq:[],luck:0,inc:0,disc:0,uid:1,spd:0,ts:0,name:'Jogador'+Math.floor(100+Math.random()*900)});
 let S=DEF();
 let dirty=false,DB=null,uid=null,ready=false,lastPush=0,USER=null,claudeId=null,isOwner=false,guest=false;
 function save(){if(!uid&&!guest)return;S.ts=Date.now();dirty=true;try{localStorage.setItem(uid?'brainrot-save-'+uid:'brainrot-save',JSON.stringify(S))}catch(e){}}
@@ -988,13 +1030,14 @@ function draw(){
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   const d=t.dataset;
-  if(d.eq)equip(+d.eq);else if(d.un)unequip(+d.un);else if(d.sell)sell(+d.sell);else if(d.sr!==undefined)sellRar(+d.sr);else if(d.dm!==undefined){dexMut=d.dm;renderDex()}else if(d.v!==undefined)vote(+d.v);else if(d.tr!==undefined)trToggle(+d.tr);else if(d.ti!==undefined)trInvite(d.ti,d.tn);else if(d.up)buy(d.up);
+  if(d.eq)equip(+d.eq);else if(d.un)unequip(+d.un);else if(d.sell)sell(+d.sell);else if(d.sr!==undefined)sellRar(+d.sr);else if(d.dm!==undefined){dexMut=d.dm;renderDex()}else if(d.v!==undefined)vote(+d.v);else if(d.tr!==undefined)trToggle(+d.tr);else if(d.dp!==undefined)dgPick(+d.dp);else if(d.dc!==undefined)dgColor(d.dc);else if(d.di!==undefined)dgInvite(d.di,d.dn);else if(d.ti!==undefined)trInvite(d.ti,d.tn);else if(d.up)buy(d.up);
 });
 let auto=false;
 $('auto').onclick=()=>{auto=!auto;$('auto').textContent='Auto-girar: '+(auto?'ligado':'desligado');$('auto').className=auto?'s':'g';$('auto').setAttribute('aria-pressed',auto)};
 setInterval(()=>{if(auto&&!busy&&!OGO.open&&S.money>=cost())spin()},400);
 $('spin').onclick=spin;$('best').onclick=best;$('none').onclick=none;
 function tick(){
+  dgTick();
   hud();runSch();pollTick();trTick();
   $('money').textContent='$'+fmt(S.money);$('ps').textContent='+$'+fmt(rate())+' por segundo';
   $('spin').disabled=busy||S.money<cost();
@@ -1294,6 +1337,7 @@ function applyReset(r){
   say('Seus dados foram resetados pelo ADM.','⚠️');
 }
 function listen(db){
+  dgListen(db);
   liveSetup(db);
   db.doc('admin/tags').onSnapshot(sn=>{TAGM=sn.exists&&(sn.data()||{}).map?sn.data().map:{};refreshTags()},()=>{});
   frSetup(db);
@@ -1314,7 +1358,7 @@ function listen(db){
 
 /* ---------- troca entre jogadores ---------- */
 let TD=null,INV=[],RK_ALL=[],rkAt=0;
-const isLocked=u=>!!(TD&&!TD.done&&TD.myOff.some(o=>o.u===u));
+const isLocked=u=>!!(TD&&!TD.done&&TD.myOff.some(o=>o.u===u))||!!(DG&&!DG.done&&DG.myBet&&DG.myBet.u===u);
 const tsig=off=>(off||[]).map(x=>`${x.u}.${x.id}.${x.m||''}.${(x.t||[]).slice().sort().join('+')}`).sort().join('|');
 const theirOff=()=>((TD&&TD.sides[TD.they])||{}).off||[];
 function navPulse(){$('bTrade').classList.toggle('pulse',!!(INV.length&&!TD)||!!(TD&&!TD.done))}
@@ -1386,7 +1430,7 @@ function trCard(o,btn){
   if(!b)return btn?'':'<div class="trc empty"></div>';
   const r=RAR[b.r],mu=o.m&&MUT[o.m]?MUT[o.m]:null,tr=(o.t||[]).filter(k=>TR[k]);
   const inner=`${pic(b,mu?o.m:null,tr)}<div class="n">${esc(b.n)}</div><div class="rr">${esc(r.n)}</div>${mu?`<span class="mu" style="background:${mu.c}">${esc(mu.n)} x${mu.m}</span>`:''}${tr.length?`<div class="tg">${tr.map(k=>`<span style="background:${TR[k].c}">${TR[k].e} ${esc(TR[k].n)}</span>`).join('')}</div>`:''}<div class="ii">$${fmt(b.inc*mm(o.m)*tm(tr))}/s</div>`;
-  return btn?`<button class="trc tri rar${b.r}${btn.sel?' sel':''}" style="--rc:${r.c}" data-tr="${btn.u}" ${btn.dis?'disabled':''}>${inner}</button>`:`<div class="trc rar${b.r}" style="--rc:${r.c}">${inner}</div>`;
+  return btn?`<button class="trc tri rar${b.r}${btn.sel?' sel':''}" style="--rc:${r.c}" ${btn.a||'data-tr'}="${btn.u}" ${btn.dis?'disabled':''}>${inner}</button>`:`<div class="trc rar${b.r}" style="--rc:${r.c}">${inner}</div>`;
 }
 const trSum=arr=>(arr||[]).reduce((a,o)=>{const b=B[+o.id];return a+(b?b.inc*mm(o.m)*tm(o.t):0)},0);
 function trCdShow(){
@@ -1589,6 +1633,200 @@ function usesFeed(db){
     q.docChanges().forEach(c=>{if(c.type!=='added')return;const v=c.doc.data()||{};if(v.u===uid||!v.name)return;say(`${String(v.name).slice(0,14)} resgatou um código: ${String(v.rw||'').slice(0,40)}`,'🎁')});
   },()=>{});
 }
+
+/* ---------- dice ---------- */
+const DC=[['orange','Laranja','#ff7a00'],['yellow','Amarelo','#ffd23f'],['green','Verde','#3dff6a'],['blue','Azul','#3d8bff'],['purple','Roxo','#a05cff'],['red','Vermelho','#ff3d3d']];
+const dcol=k=>DC.find(c=>c[0]===k);
+let DG=null,DINV=[];
+const dsig=b=>b?`${b.u}.${b.id}.${b.m||''}.${(b.t||[]).slice().sort().join('+')}`:'';
+async function sha(str){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const rnd16=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');
+function dgNav(){$('bDice').classList.toggle('pulse',!!(DINV.length&&!DG)||!!(DG&&!DG.done))}
+async function dgSearch(){
+  const box=$('dgList');
+  if(!ready){box.textContent='Entre numa conta para jogar.';return}
+  const q=$('dgQ').value.trim().toLowerCase();
+  if(!RK_ALL.length||Date.now()-rkAt>30000){try{const r=await DB.collection('ranking').limit(300).get();RK_ALL=r.docs.filter(d=>(d.data()||{}).v===2&&d.id!==uid&&(d.id!==BOT||uid==='czz01'));rkAt=Date.now()}catch(e){}}
+  const now=Date.now();
+  const L=RK_ALL.filter(d=>!q||String((d.data()||{}).name||'').toLowerCase().includes(q))
+    .map(d=>({d,v:d.data()||{},on:now-(+(d.data()||{}).ts||0)<120000}))
+    .sort((a,b)=>b.on-a.on||String(a.v.name).localeCompare(String(b.v.name))).slice(0,30);
+  box.innerHTML=L.length?L.map(x=>`<div class="trrow"><span class="dot${x.on?' on':''}"></span><span class="nm">${esc(String(x.v.name||'?').slice(0,14))} ${tagHtml(x.d.id)}</span><span class="inc">$${fmt(+x.v.ips||0)}/s</span><button data-di="${esc(x.d.id)}" data-dn="${esc(String(x.v.name||'').slice(0,14))}" ${x.on?'':'disabled'}>Desafiar</button></div>`).join(''):'<div class="empty">Nenhum jogador encontrado.</div>';
+}
+async function dgInvite(oid,oname){
+  if(!ready||DG){say(DG?'Você já está em um Dice.':'Entre numa conta para jogar.','🎲');return}
+  const did=Date.now()+'_'+uid,d={a:uid,an:S.name,b:oid,bn:oname,st:'inv',ts:Date.now()};
+  try{await DB.doc('dice/'+did).set(d);dgJoin(did,'a',d)}catch(e){say('Não foi possível desafiar agora.','⚠️')}
+}
+function dgJoin(did,role,d){
+  DG={did,role,they:role==='a'?d.b:d.a,theyName:String(role==='a'?d.bn:d.an||'Jogador').slice(0,14),dc:d,sides:{},myBet:null,myAcc:false,myCol:null,secret:null,cm:null,sec:null,ts:0,done:false,resolving:false,rounds:null,winner:null,tms:[],subs:[]};
+  DG.subs.push(DB.doc('dice/'+did).onSnapshot(sn=>{if(!DG||DG.did!==did||!sn.exists)return;DG.dc=sn.data();dgState()},()=>{}));
+  DG.subs.push(DB.collection('dside').where('d','==',did).onSnapshot(q=>{if(!DG||DG.did!==did)return;DG.sides={};q.docs.forEach(x=>{const v=x.data()||{};DG.sides[v.u]=v});dgCheck();dgRender()},()=>{}));
+  $('dgCancel').textContent='Cancelar';
+  dgNav();dgInvRender();
+  if($('mDice').classList.contains('open'))dgShow();
+}
+function dgShow(){
+  $('dgFind').hidden=!!DG;$('dgRoom').hidden=!DG;
+  if(DG)dgRender();else dgSearch();
+}
+function dgState(){
+  if(!DG)return;
+  if(DG.dc.st==='end'&&!DG.done){say(DG.dc.why==='decline'?'Desafio recusado.':'O Dice foi cancelado.','🎲');dgLeave();return}
+  dgRender();
+}
+function dgLeave(){
+  if(DG){DG.subs.forEach(f=>{try{f()}catch(e){}});DG.tms.forEach(t=>{clearTimeout(t);clearInterval(t)})}
+  DG=null;dgNav();dgInvRender();draw();
+  if($('mDice').classList.contains('open'))dgShow();
+}
+async function dgCancel(why){
+  const g=DG;if(!g)return;
+  if(g.done){dgLeave();return}
+  try{await DB.doc('dice/'+g.did).set(Object.assign({},g.dc,{st:'end',why:why||'cancel'}))}catch(e){}
+  dgLeave();
+}
+function dgWrite(){
+  if(!DG)return;
+  const th=DG.sides[DG.they];
+  DB.doc('dside/'+DG.did+'_'+uid).set({d:DG.did,u:uid,bet:DG.myBet,acc:DG.myAcc,pa:DG.myAcc&&th?dsig(th.bet):'',col:DG.myCol,cm:DG.cm,sec:DG.sec,ts:DG.ts||Date.now()}).catch(()=>{});
+}
+function dgStage(){
+  const me=DG.sides[uid],th=DG.sides[DG.they];
+  if(!me||!th||!me.bet||!th.bet)return 'bet';
+  const ok=me.acc&&th.acc&&me.pa===dsig(th.bet)&&th.pa===dsig(me.bet)&&dsig(me.bet)===dsig(DG.myBet);
+  if(!ok&&!me.col)return 'bet';
+  if(me.sec&&th.sec)return 'roll';
+  if(me.col&&th.col)return 'reveal';
+  return 'color';
+}
+function dgPick(u){
+  if(!DG||DG.done||DG.dc.st!=='on'||dgStage()!=='bet')return;
+  const x=S.inv.find(i=>i.u===u);if(!x||S.eq.includes(u))return;
+  if(TD&&!TD.done&&TD.myOff.some(o=>o.u===u)){say('Esse brainrot está numa troca.','⚠️');return}
+  DG.myBet={u,id:x.id,m:x.m||null,t:(x.t||[]).slice()};DG.myAcc=false;dgWrite();dgRender();
+}
+function dgAccept(){
+  if(!DG||DG.done||DG.dc.st!=='on'||dgStage()!=='bet'||!DG.myBet)return;
+  const th=DG.sides[DG.they];if(!th||!th.bet)return;
+  const me=DG.sides[uid],eff=!!(me&&me.acc&&me.pa===dsig(th.bet));
+  DG.myAcc=!eff;dgWrite();dgRender();
+}
+async function dgColor(c){
+  if(!DG||DG.done||DG.myCol||dgStage()!=='color')return;
+  const th=DG.sides[DG.they];if(th&&th.col===c)return;
+  DG.secret=rnd16()+rnd16();DG.cm=await sha(DG.secret);DG.myCol=c;DG.ts=Date.now();dgWrite();dgRender();
+}
+async function dgCheck(){
+  if(!DG||DG.done||DG.dc.st!=='on'||DG.resolving)return;
+  const me=DG.sides[uid],th=DG.sides[DG.they];if(!me||!th)return;
+  if(me.col&&th.col&&me.col===th.col&&DG.myCol){
+    if(me.ts>th.ts||(me.ts===th.ts&&uid>DG.they)){DG.myCol=null;DG.cm=null;DG.secret=null;DG.sec=null;dgWrite();say('Vocês escolheram a mesma cor ao mesmo tempo. Escolha outra.','🎲')}
+    return;
+  }
+  if(me.col&&th.col&&me.cm&&th.cm&&!DG.sec&&DG.secret){DG.sec=DG.secret;dgWrite();return}
+  if(me.sec&&th.sec){
+    DG.resolving=true;
+    try{
+      if(await sha(me.sec)!==me.cm||await sha(th.sec)!==th.cm){say('Resultado inválido. O Dice foi cancelado.','⚠️');dgCancel('invalid');return}
+      const ua=DG.dc.a,ub=DG.dc.b,sa=DG.sides[ua].sec,sb=DG.sides[ub].sec,ca=DG.sides[ua].col,cb=DG.sides[ub].col;
+      const seed=await sha(sa+'|'+sb+'|'+DG.did),rounds=[];let winner=null;
+      for(let i=0;i<30&&!winner;i++){
+        const h=await sha(seed+':'+i),dice=[];
+        for(let k=0;k<4;k++)dice.push(DC[parseInt(h.slice(k*4,k*4+4),16)%6][0]);
+        const na=dice.filter(c=>c===ca).length,nb=dice.filter(c=>c===cb).length;
+        rounds.push({dice,na,nb});
+        if(na>nb)winner=ua;else if(nb>na)winner=ub;
+      }
+      if(!winner)winner=parseInt(seed.slice(0,2),16)%2?ua:ub;
+      DG.rounds=rounds;DG.winner=winner;
+      dgApply();dgPlay(0);
+    }catch(e){DG.resolving=false}
+  }
+}
+function dgApply(){
+  const th=DG.sides[DG.they];
+  if(S.dice.includes(DG.did)){DG.done=true;return}
+  S.dice.push(DG.did);if(S.dice.length>200)S.dice.shift();
+  DG.done=true;
+  if(DG.winner===uid){
+    const o=th&&th.bet,b=o&&B[+o.id];
+    if(b){const it={u:S.uid++,id:b.id};if(o.m&&MUT[o.m])it.m=o.m;const t=(Array.isArray(o.t)?o.t:[]).filter(k=>TR[k]);if(t.length)it.t=t;S.inv.push(it);S.seen[b.id]=1}
+  }else if(DG.myBet){
+    S.inv=S.inv.filter(x=>x.u!==DG.myBet.u);S.eq=S.eq.filter(q=>q!==DG.myBet.u);
+  }
+  save();cloud();pushRank(true);draw();
+}
+function dgPlay(i){
+  if(!DG)return;
+  const R=DG.rounds,rd=R[i],box=$('dgDice'),msg=$('dgMsg');
+  $('dgColors').hidden=true;$('dgInvT').hidden=true;$('dgInv').hidden=true;$('dgAcc').hidden=true;
+  box.hidden=false;box.innerHTML='<div class="die roll"></div><div class="die roll"></div><div class="die roll"></div><div class="die roll"></div>';
+  msg.textContent='🎲 Rolando os dados...';
+  const dies=[...box.children],cyc=setInterval(()=>dies.forEach(d=>d.style.setProperty('--cc',DC[Math.floor(Math.random()*6)][2])),90);
+  DG.tms.push(cyc);
+  DG.tms.push(setTimeout(()=>{
+    clearInterval(cyc);
+    dies.forEach((d,k)=>{d.classList.remove('roll');d.classList.add('land');d.style.setProperty('--cc',dcol(rd.dice[k])[2])});
+    const mine=uid===DG.dc.a?rd.na:rd.nb,theirs=uid===DG.dc.a?rd.nb:rd.na;
+    if(i<R.length-1){
+      msg.textContent=`Você ${mine} × ${theirs} ${DG.theyName} — Empate! Rolando de novo...`;
+      DG.tms.push(setTimeout(()=>dgPlay(i+1),1900));
+    }else{
+      const myc=DG.sides[uid]&&DG.sides[uid].col,win=DG.winner===uid;
+      dies.forEach((d,k)=>{if(rd.dice[k]===(win?myc:(DG.sides[DG.they]||{}).col))d.classList.add('win')});
+      msg.textContent=win?`🏆 VOCÊ GANHOU! (${mine} × ${theirs})`:`😢 ${DG.theyName} ganhou (${theirs} × ${mine})`;
+      say(win?'Você ganhou o Dice e levou o brainrot do outro!':'Você perdeu o Dice. O seu brainrot foi para '+DG.theyName+'.',win?'🏆':'🎲');
+      $('dgCancel').textContent='Fechar';
+    }
+  },1600));
+}
+function dgRender(){
+  if(!DG||DG.rounds)return;
+  const on=DG.dc.st==='on',st=on?dgStage():'inv',me=DG.sides[uid],th=DG.sides[DG.they];
+  $('dgWho').innerHTML='Dice com '+esc(DG.theyName)+' '+tagHtml(DG.they);
+  $('dgThemT').textContent=DG.theyName;
+  $('dgSt').textContent=!on?'Aguardando '+DG.theyName+' aceitar...':({bet:'Escolham as apostas',color:'Escolham as cores',reveal:'Preparando os dados...',roll:'Dados rolando!'})[st];
+  $('dgMine').innerHTML=trCard(DG.myBet);$('dgTheirs').innerHTML=trCard(th&&th.bet);
+  const iAcc=!!(me&&me.acc&&th&&me.pa===dsig(th.bet)),tAcc=!!(th&&th.acc&&me&&th.pa===dsig(me.bet));
+  const mb=$('dgMeB'),tb=$('dgThemB'),ct=s=>{const c=s&&s.col&&dcol(s.col);return c?`<span class="sw" style="background:${c[2]}"></span> ${c[1]}`:''};
+  if(st==='bet'||!on){mb.textContent=iAcc?'✅ Aposta confirmada':'⏳ Aposta não confirmada';mb.className='trbadge'+(iAcc?' ok':'');tb.textContent=tAcc?'✅ Aposta confirmada':'⏳ Aguardando';tb.className='trbadge'+(tAcc?' ok':'')}
+  else{mb.innerHTML=ct(me)||'⏳ Escolha uma cor';tb.innerHTML=ct(th)||'⏳ Escolhendo...';mb.className='trbadge';tb.className='trbadge'}
+  const ab=$('dgAcc');ab.hidden=!(on&&st==='bet');ab.textContent=iAcc?'Cancelar confirmação':'Confirmar aposta';ab.disabled=!(DG.myBet&&th&&th.bet);
+  const cg=$('dgColors');
+  if(on&&st==='color'&&!DG.myCol){cg.hidden=false;cg.innerHTML=DC.map(c=>`<button class="dgc" style="--cc:${c[2]}" data-dc="${c[0]}" ${th&&th.col===c[0]?'disabled':''}>${c[1]}</button>`).join('')}
+  else cg.hidden=true;
+  $('dgMsg').textContent=on&&st==='color'?(DG.myCol?'Aguardando '+DG.theyName+' escolher a cor...':'Escolha a sua cor (cada um fica com uma cor diferente)'):'';
+  $('dgDice').hidden=true;
+  const pick=on&&st==='bet'&&!DG.done;
+  $('dgInvT').hidden=!pick;$('dgInv').hidden=!pick;
+  if(pick){
+    const free=S.inv.filter(x=>!S.eq.includes(x.u)&&!(TD&&!TD.done&&TD.myOff.some(o=>o.u===x.u))).sort((a,b)=>B[b.id].r-B[a.id].r||val(b)-val(a)).slice(0,60);
+    $('dgInv').innerHTML=free.length?free.map(x=>trCard({id:x.id,m:x.m,t:x.t},{u:x.u,a:'data-dp',sel:!!(DG.myBet&&DG.myBet.u===x.u),dis:false})).join(''):'<div class="empty">Nenhum brainrot livre (os equipados não entram).</div>';
+  }
+}
+function dgInvRender(){
+  const b=$('dinv'),i=DINV[0];
+  if(!i||DG){b.hidden=true;dgNav();return}
+  $('dinvt').textContent='🎲 '+String(i.v.an||'Alguém').slice(0,14)+' te desafiou no Dice!';b.hidden=false;dgNav();
+}
+function dgTick(){
+  if(DINV.length&&Date.now()-(+DINV[0].v.ts||0)>=120000){DINV=DINV.filter(x=>Date.now()-(+x.v.ts||0)<120000);dgInvRender()}
+  if(DG&&!DG.done&&DG.dc.st==='inv'&&Date.now()-(+DG.dc.ts||0)>120000){say('O desafio de Dice expirou.','🎲');dgCancel('expired')}
+}
+function dgListen(db){
+  db.collection('dice').where('b','==',uid).onSnapshot(q=>{
+    const now=Date.now();
+    DINV=q.docs.map(d=>({id:d.id,v:d.data()||{}})).filter(x=>x.v.st==='inv'&&now-(+x.v.ts||0)<120000);
+    dgInvRender();
+  },()=>{});
+}
+$('dinvY').onclick=async()=>{const i=DINV[0];if(!i||DG)return;try{const v=Object.assign({},i.v,{st:'on'});await DB.doc('dice/'+i.id).set(v);dgJoin(i.id,'b',v);openM('mDice');dgShow()}catch(e){say('Não foi possível aceitar agora.','⚠️')}};
+$('dinvN').onclick=async()=>{const i=DINV[0];if(!i)return;try{await DB.doc('dice/'+i.id).set(Object.assign({},i.v,{st:'end',why:'decline'}))}catch(e){}DINV=DINV.slice(1);dgInvRender()};
+$('bDice').onclick=()=>{openM('mDice');dgShow()};
+$('dgQ').addEventListener('input',dgSearch);
+$('dgAcc').onclick=dgAccept;
+$('dgCancel').onclick=()=>dgCancel('cancel');
 
 /* ---------- vender em massa ---------- */
 const BK={r:-1,keep:new Set(),inc:false,arm:false,tm:0};
