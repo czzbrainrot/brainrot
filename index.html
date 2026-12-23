@@ -308,7 +308,6 @@ button.g{background:var(--cyan);box-shadow:0 4px 0 #1a8da0}
 .die.win{outline:4px solid #fff;box-shadow:0 0 20px #fff}
 .sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:middle;border:2px solid #fff}
 @media (prefers-reduced-motion:reduce){.die.roll,.die.land{animation:none}}
-#mAdm.ccmode .sheet>*:not(.bar):not(#aMsg):not(.cc){display:none}
 #ogfx.cel{background:radial-gradient(circle at 50% 42%,#0b2a6b 0,#050a24 55%,#000 100%)}
 #ogfx.cel .og-rays{background:repeating-conic-gradient(from 0deg,rgba(255,255,255,0) 0 7deg,rgba(140,230,255,.35) 7deg 14deg)}
 #ogfx.cel .og-rays.r2{background:conic-gradient(#7ee8ff,#050a24,#ff96e6,#050a24,#ffffff,#050a24,#7ee8ff)}
@@ -388,7 +387,7 @@ canvas.live{width:100%;max-width:84px;aspect-ratio:1;display:block}
     <div><h1>Brainrot Rng</h1><div class="onl" title="Jogadores online agora"><span class="dot on"></span><b id="onN">0</b> online</div><div class="meb" id="me"></div></div>
     <div class="stat"><div class="money" id="money"></div><div class="ps" id="ps"></div></div>
   </div>
-  <div class="nav"><button class="g" id="bIdx">Index</button><button class="g" id="bRk">Ranking</button><button class="g" id="bCode">Código</button><button class="g" id="bTrade">Troca</button><button class="g" id="bDice">Dice</button><button class="g" id="bSug">Sugestão</button><button class="s" id="bAdm" hidden>Admin</button><button class="s" id="bCc" hidden>Painel Creator</button></div>
+  <div class="nav"><button class="g" id="bIdx">Index</button><button class="g" id="bRk">Ranking</button><button class="g" id="bCode">Código</button><button class="g" id="bTrade">Troca</button><button class="g" id="bDice">Dice</button><button class="g" id="bSug">Sugestão</button><button class="s" id="bAdm" hidden>Admin</button></div>
   <div id="poll" class="poll" hidden></div>
   <div class="roll"><div class="pin"></div><div class="strip" id="strip"></div></div>
   <button class="spin" id="spin"></button>
@@ -609,8 +608,8 @@ canvas.live{width:100%;max-width:84px;aspect-ratio:1;display:block}
     <div class="bar"><h2 id="tAdm">Painel Admin</h2><button class="s" data-close="mAdm">Fechar</button></div>
     <div class="ps" id="aMsg" role="status"></div>
 
-    <h2 class="cc">1. Anúncio global</h2>
-    <div class="f cc">
+    <h2>1. Anúncio global</h2>
+    <div class="f">
       <label for="aTxt">Mensagem para todos que estão no jogo</label>
       <textarea id="aTxt" rows="2" maxlength="200"></textarea>
       <label for="aCol">Cor do anúncio</label>
@@ -619,14 +618,14 @@ canvas.live{width:100%;max-width:84px;aspect-ratio:1;display:block}
       <button id="aSend">Enviar anúncio</button>
     </div>
 
-    <h2 class="cc">2. Eventos</h2>
+    <h2>2. Eventos</h2>
     <div class="f">
       <b>Luck</b>
       <small class="ps">O luck do evento aumenta mais a chance das raridades mais altas e também a chance de mutação.</small>
       <div class="r2"><select id="lMul" aria-label="Multiplicador de luck"></select><select id="lMin" aria-label="Duração em minutos"></select></div>
       <div class="r2"><button id="lGo">Ativar luck</button><button class="s" id="lEnd">Encerrar</button></div>
     </div>
-    <div class="f cc">
+    <div class="f">
       <b>Trait</b>
       <div class="r2"><select id="tKey" aria-label="Trait"></select><select id="tP" aria-label="Chance de pegar"></select><select id="tMin" aria-label="Duração em minutos"></select></div>
       <small class="ps">Cada brainrot equipado tem essa chance de pegar a trait em um momento aleatório durante o evento. Dá para ativar várias traits ao mesmo tempo.</small>
@@ -657,8 +656,8 @@ canvas.live{width:100%;max-width:84px;aspect-ratio:1;display:block}
       <div id="tgList"></div>
     </div>
 
-    <h2 class="cc">Craft</h2>
-    <div class="f cc">
+    <h2>Craft</h2>
+    <div class="f">
       <label>Ingredientes (até 4 brainrots; repita o mesmo para pedir mais de 1)</label>
       <select id="crI1" aria-label="Ingrediente 1"></select><select id="crI2" aria-label="Ingrediente 2"></select><select id="crI3" aria-label="Ingrediente 3"></select><select id="crI4" aria-label="Ingrediente 4"></select>
       <label for="crO">Brainrot que a pessoa recebe</label><select id="crO"></select>
@@ -669,8 +668,8 @@ canvas.live{width:100%;max-width:84px;aspect-ratio:1;display:block}
       <div id="crList"></div>
     </div>
 
-    <h2 class="cc">Force roll</h2>
-    <div class="f cc">
+    <h2>Force roll</h2>
+    <div class="f">
       <label for="frBr">Brainrot</label><select id="frBr"></select>
       <div class="r2"><div style="flex:1"><label for="frP">Chance extra (%)</label><input id="frP" type="number" min="1" max="100" value="10"></div><div style="flex:1"><label for="frMax">Limite de jogadores</label><input id="frMax" type="number" min="1" max="10000" value="10"></div></div>
       <small class="ps">Cada giro tem essa chance de já vir o brainrot escolhido. Quando o limite de jogadores pegar, a chance extra acaba. Cada jogador só conta uma vez.</small>
@@ -715,8 +714,8 @@ canvas.live{width:100%;max-width:84px;aspect-ratio:1;display:block}
       <div id="gList" class="chips"></div>
     </div>
 
-    <h2 class="cc">4. Códigos</h2>
-    <div class="f cc">
+    <h2>4. Códigos</h2>
+    <div class="f">
       <label for="cCode">Código (letras, números, - e _)</label>
       <input id="cCode" maxlength="20" autocomplete="off">
       <label for="cBr">Prêmio</label><select id="cBr"></select>
@@ -729,10 +728,15 @@ canvas.live{width:100%;max-width:84px;aspect-ratio:1;display:block}
       <div id="cList"></div>
     </div>
 
-    <h2>Painel Creator</h2>
-    <div class="f">
-      <small class="ps">Quem tem a tag Content Creator ganha um painel com anúncio, eventos de trait, force roll, códigos e craft. Se a pessoa resgatar um código ou fizer um craft, perde o painel. Aqui você devolve.</small>
-      <div id="ccList"></div>
+    <div id="coSec" hidden>
+      <h2>ADMs (ajudantes)</h2>
+      <div class="f">
+        <label for="coName">Nome do jogador</label>
+        <input id="coName" maxlength="14" autocomplete="off">
+        <div class="r2"><button id="coAdd">Adicionar ADM</button><button class="s" id="coDel">Remover ADM</button></div>
+        <small class="ps">O ADM ajudante usa o painel inteiro, menos adicionar ou remover outros ADMs. O nome dele aparece embaixo do seu no ranking, com a tag ADM e sem a coroa.</small>
+        <div id="coList"></div>
+      </div>
     </div>
 
     <h2>Sugestões dos jogadores</h2>
@@ -1117,8 +1121,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){save();clo
 addEventListener('pagehide',()=>{save();cloud()});
 const openM=id=>{if(id==='mIdx'){renderDex();loadCounts()}$(id).classList.add('open');document.body.style.overflow='hidden';const c=$(id).querySelector('[data-close]');if(c)c.focus()};
 const closeM=id=>{$(id).classList.remove('open');if(!document.querySelector('.modal.open'))document.body.style.overflow=''};
-$('bAdm').onclick=()=>{buildAdm();$('mAdm').classList.remove('ccmode');$('tAdm').textContent='Painel Admin';openM('mAdm')};
-$('bCc').onclick=()=>{if(!isCreator())return;buildAdm();$('mAdm').classList.add('ccmode');$('tAdm').textContent='Painel Creator';openM('mAdm')};
+$('bAdm').onclick=()=>{buildAdm();openM('mAdm')};
 $('bCode').onclick=()=>{$('cdMsg').textContent='';openM('mCode')};
 $('cdGo').onclick=redeem;$('cdIn').addEventListener('keydown',e=>{if(e.key==='Enter')redeem()});
 $('bIdx').onclick=()=>openM('mIdx');$('bRk').onclick=()=>openM('mRk');
@@ -1135,7 +1138,7 @@ const TAGS={cc:{n:'Content Creator',e:'',c:'tg-cc'},mod:{n:'Moderador',e:'🛡�
 const TOPN={1:['top1','🥇 TOP 1'],2:['top2','🥈 TOP 2'],3:['top3','🥉 TOP 3']};
 function tagHtml(key){
   let h='';
-  if(key==='czz01')h+='<span class="admtag">ADM</span>';
+  if(key==='czz01'||COADM.includes(key))h+='<span class="admtag">ADM</span>';
   if(TOPS[key])h+=`<span class="ptag ${TOPN[TOPS[key]][0]}">${TOPN[TOPS[key]][1]}</span>`;
   ((TAGM||{})[key]||[]).forEach(t=>{if(TAGS[t])h+=`<span class="ptag ${TAGS[t].c}">${TAGS[t].e?TAGS[t].e+' ':''}${TAGS[t].n.toUpperCase()}</span>`});
   return h;
@@ -1155,28 +1158,20 @@ function renderTagList(){
     row.append(n);el.append(row);
   });
 }
-let CCR=false,CCWAS=false;
-const CC_MAXR=5;
-const isCreator=()=>!!uid&&!isOwner&&((TAGM||{})[uid]||[]).includes('cc')&&!CCR;
-function ccUI(){
-  const b=$('bCc');if(!b)return;
-  const c=isCreator();b.hidden=!c;
-  if(CCWAS&&!c&&CCR)say('Você usou um code ou craft e perdeu o Painel Creator.','⚠️');
-  CCWAS=c;
-  if(!c&&!isOwner&&$('mAdm').classList.contains('open'))closeM('mAdm');
+let COADM=[],CAR={},CARU={};
+function coAdmWatch(db){
+  Object.keys(CARU).forEach(k=>{if(!COADM.includes(k)){CARU[k]();delete CARU[k];delete CAR[k]}});
+  COADM.forEach(k=>{if(!CARU[k])CARU[k]=db.doc('ranking/'+k).onSnapshot(sn=>{CAR[k]=sn.exists?sn.data():null;showRank()},()=>{})});
 }
-function renderCcList(docs){
-  const el=$('ccList');if(!el)return;el.textContent='';
-  if(!docs.length){el.textContent='Nenhum creator perdeu o painel.';return}
-  docs.forEach(d=>{
-    const v=d.data()||{},row=document.createElement('div');row.className='dexr';row.style.setProperty('--rc','#ff2d95');
-    const n=document.createElement('span');n.className='nm';n.textContent=d.id+' — perdeu o painel ('+(v.why==='craft'?'craft':'code')+')';
-    const b=document.createElement('button');b.className='g';b.textContent='Devolver painel';
-    b.onclick=()=>DB.doc('ccrev/'+d.id).delete().catch(()=>{});
-    row.append(n,b);el.append(row);
+function renderCoList(){
+  const el=$('coList');if(!el)return;el.textContent='';
+  COADM.forEach(k=>{
+    const row=document.createElement('div');row.className='dexr';row.style.setProperty('--rc','#ffd23f');
+    const n=document.createElement('span');n.className='nm';n.innerHTML=esc(k)+' '+tagHtml(k);
+    row.append(n);el.append(row);
   });
 }
-function refreshTags(){showRank();renderMe();renderTagList();ccUI();if(TD){trRender();trChat()}}
+function refreshTags(){showRank();renderMe();renderTagList();if(TD){trRender();trChat()}}
 function admTag(){const t=document.createElement('span');t.className='admtag';t.textContent='ADM';return t}
 let LIVE=[],LIVEI=0,LIVETOP=0,LIVEINIT=false;
 const agoTxt=ts=>{const m=Math.floor((Date.now()-ts)/60000);return m<1?'agora':m<60?`há ${m} min`:m<1440?`há ${Math.floor(m/60)} h`:`há ${Math.floor(m/1440)} d`};
@@ -1204,7 +1199,7 @@ function liveSetup(db){
 function liveSend(b,m,via){DB.doc('livespawn/'+Date.now()+'_'+uid).set({u:uid,name:S.name,id:b.id,m:m||null,via:via||null,ts:Date.now()}).catch(()=>{})}
 function showRank(docs){
   if(docs)LASTRK=docs;
-  const list=LASTRK.filter(d=>(d.data()||{}).v===2&&d.id!=='czz01'&&d.id!=='wbot'&&!RKH.includes(d.id)).slice(0,10);
+  const list=LASTRK.filter(d=>(d.data()||{}).v===2&&d.id!=='czz01'&&d.id!=='wbot'&&!COADM.includes(d.id)&&!RKH.includes(d.id)).slice(0,10);
   TOPS={};list.slice(0,3).forEach((d,i)=>{TOPS[d.id]=i+1});renderMe();
   const ol=$('rk');ol.textContent='';
   const a=document.createElement('li');a.className='admrow';
@@ -1212,6 +1207,13 @@ function showRank(docs){
   ap.className='p';ap.textContent='👑';an.className='nm';an.append('czz01'+(uid==='czz01'?' (você) ':' '),admTag());
   aw.textContent=ADMR&&ADMR.v===2?'$'+fmt(+ADMR.ips||0)+'/s':'';
   a.append(ap,an,aw);ol.append(a);
+  COADM.forEach(k=>{
+    const v=CAR[k]||{},li2=document.createElement('li');li2.className='admrow';
+    const p2=document.createElement('span'),n2=document.createElement('span'),w2=document.createElement('b');
+    p2.className='p';n2.className='nm';n2.append(String(v.name||k)+(uid===k?' (você) ':' '),admTag());
+    w2.textContent=v.v===2?'$'+fmt(+v.ips||0)+'/s':'';
+    li2.append(p2,n2,w2);ol.append(li2);
+  });
   if(!list.length){const e=document.createElement('li');e.className='empty';e.textContent='Ninguém no ranking ainda.';ol.append(e);return}
   list.forEach((d,i)=>{const v=d.data()||{},li=document.createElement('li');if(d.id===uid)li.className='me';
     const p=document.createElement('span'),n=document.createElement('span'),w=document.createElement('b');
@@ -1427,7 +1429,13 @@ function applyReset(r){
   say('Seus dados foram resetados pelo ADM.','⚠️');
 }
 function listen(db){
-  db.doc('ccrev/'+uid).onSnapshot(sn=>{CCR=sn.exists;ccUI()},()=>{});
+  db.doc('admin/admins').onSnapshot(sn=>{
+    COADM=sn.exists&&Array.isArray((sn.data()||{}).keys)?sn.data().keys:[];
+    const was=isOwner;isOwner=uid==='czz01'||COADM.includes(uid);
+    $('bAdm').hidden=!isOwner;
+    if(was&&!isOwner&&$('mAdm').classList.contains('open'))closeM('mAdm');
+    coAdmWatch(db);showRank();renderMe();renderCoList();
+  },()=>{});
   craftSetup(db);
   dgListen(db);
   liveSetup(db);
@@ -1819,8 +1827,7 @@ async function craftGo(){
   for(let slot=st.max-st.left;slot<st.max;slot++){
     try{
       const hd=DB.doc('crafthits/'+c.ts+'_'+st.cy+'_'+slot),hv={c:String(c.ts),cy:st.cy,slot,u:uid,name:S.name,ts:Date.now()};
-      if(isCreator()){const bt=DB.batch();bt.set(hd,hv);bt.set(DB.doc('ccrev/'+uid),{ts:Date.now(),why:'craft'});await bt.commit()}
-      else await hd.set(hv);
+      await hd.set(hv);
       ok=true;break;
     }catch(e){}
   }
@@ -2151,9 +2158,7 @@ async function redeem(){
     const mine=await DB.doc('uses/'+myId).get();
     if(mine.exists){S.codes.push(h);save();msg.textContent='Você já usou esse código.';return}
     if(mx>0){const all=await DB.collection('uses').where('h','==',h).get();if(all.docs.length>=mx){msg.textContent='Esse código atingiu o limite de usos.';return}}
-    const useDoc={h,u:uid,name:S.name,rw:rwText(v),ts:Date.now()};
-    if(isCreator()){const bt=DB.batch();bt.set(DB.doc('uses/'+myId),useDoc);bt.set(DB.doc('ccrev/'+uid),{ts:Date.now(),why:'code'});await bt.commit()}
-    else await DB.doc('uses/'+myId).set(useDoc);
+    await DB.doc('uses/'+myId).set({h,u:uid,name:S.name,rw:rwText(v),ts:Date.now()});
     if(mx>0){
       const all=await DB.collection('uses').where('h','==',h).get();
       const arr=all.docs.map(d=>({id:d.id,ts:+(d.data()||{}).ts||0})).sort((a,b)=>a.ts-b.ts||(a.id<b.id?-1:1));
@@ -2196,7 +2201,8 @@ function buildAdm(){
   $('gBr').innerHTML=RAR.map((r,i)=>`<optgroup label="${r.n}">`+B.filter(b=>b.r===i).map(b=>`<option value="${b.id}">${b.n}</option>`).join('')+'</optgroup>').join('');
   $('gMut').innerHTML='<option value="">Sem mutação</option>'+opt(Object.keys(MUT),k=>`<option value="${k}">${MUT[k].n} (x${MUT[k].m})</option>`);
   $('gTr').innerHTML=opt(Object.keys(TR),k=>`<label><input type="checkbox" value="${k}"> ${TR[k].e} ${TR[k].n}</label>`);
-  const bopt=isOwner?$('gBr').innerHTML:RAR.map((r,i)=>i>CC_MAXR?'':`<optgroup label="${r.n}">`+B.filter(b=>b.r===i).map(b=>`<option value="${b.id}">${b.n}</option>`).join('')+'</optgroup>').join('');
+  const bopt=$('gBr').innerHTML;
+  $('coSec').hidden=uid!=='czz01';renderCoList();
   ['crI1','crI2','crI3','crI4'].forEach(id=>{$(id).innerHTML='<option value="">— vazio —</option>'+bopt});
   $('crO').innerHTML=bopt;
   $('frBr').innerHTML=bopt;
@@ -2252,17 +2258,33 @@ function buildAdm(){
   A('crGo',async()=>{
     const ing=['crI1','crI2','crI3','crI4'].map(id=>$(id).value).filter(v=>v!=='').map(Number);
     if(!ing.length){$('aMsg').textContent='Escolha pelo menos 1 ingrediente.';return}
-    const out=+$('crO').value,max=Math.min(isOwner?10000:200,Math.max(1,Math.floor(+$('crMax').value||10))),ts=Date.now();
-    await DB.doc('crafts/'+ts).set({ts,ing,out,max,rep:$('crRep').checked,on:true,by:isOwner?null:uid});
+    const out=+$('crO').value,max=Math.min(10000,Math.max(1,Math.floor(+$('crMax').value||10))),ts=Date.now();
+    await DB.doc('crafts/'+ts).set({ts,ing,out,max,rep:$('crRep').checked,on:true});
     $('aMsg').textContent=`Craft criado: ${ing.length} ingrediente(s) → ${B[out].n}, limite ${max}.`;
   });
   renderCrafts();
+  A('coAdd',async()=>{
+    const nm2=$('coName').value.trim(),key=accKey(nm2);
+    if(!nm2){$('aMsg').textContent='Digite o nome do jogador.';return}
+    if(key==='czz01'){$('aMsg').textContent='Esse já é o ADM principal.';return}
+    const sn=await DB.doc('accounts/'+key).get();
+    if(!sn.exists){$('aMsg').textContent='Jogador não encontrado.';return}
+    await DB.doc('admin/admins').set({keys:Array.from(new Set(COADM.concat(key)))});
+    $('aMsg').textContent=`${nm2} agora é ADM.`;$('coName').value='';
+  });
+  A('coDel',async()=>{
+    const nm2=$('coName').value.trim(),key=accKey(nm2);
+    if(!nm2){$('aMsg').textContent='Digite o nome do jogador.';return}
+    if(!COADM.includes(key)){$('aMsg').textContent='Esse jogador não é ADM.';return}
+    await DB.doc('admin/admins').set({keys:COADM.filter(k=>k!==key)});
+    $('aMsg').textContent=`${nm2} não é mais ADM.`;$('coName').value='';
+  });
   const setHide=async keys=>{await DB.doc('admin/rkhide').set({keys})};
   $('rkBase').onclick=()=>{const k=accKey($('rkName').value);if(!k){$('aMsg').textContent='Digite o nome do jogador.';return}openBase(k,$('rkName').value.trim())};
   A('rkHide',async()=>{
     const nm2=$('rkName').value.trim(),key=accKey(nm2);
     if(!nm2){$('aMsg').textContent='Digite o nome do jogador.';return}
-    if(key==='czz01'){$('aMsg').textContent='Não dá para tirar o admin do ranking.';return}
+    if(key==='czz01'||COADM.includes(key)){$('aMsg').textContent='Não dá para tirar um ADM do ranking.';return}
     const sn=await DB.doc('accounts/'+key).get();
     if(!sn.exists){$('aMsg').textContent='Jogador não encontrado.';return}
     await setHide(Array.from(new Set(RKH.concat(key))));
@@ -2295,14 +2317,11 @@ function buildAdm(){
     const c=normCode($('cCode').value);if(!c){$('aMsg').textContent='Digite um código (letras, números, - ou _).';return}
     const h=await chash(c),n=Date.now(),exp=+$('cExp').value;
     const t=[...document.querySelectorAll('#cTr input:checked')].map(i=>i.value);
-    const d={id:+$('cBr').value,m:$('cMut').value||null,t,q:Math.min(isOwner?50:10,Math.max(1,Math.floor(+$('cQty').value||1))),until:exp?n+exp*60000:0,max:isOwner?Math.max(0,Math.floor(+$('cMax').value||0)):Math.min(200,Math.max(1,Math.floor(+$('cMax').value||1))),ts:n};
-    if(!isOwner)d.by=uid;
+    const d={id:+$('cBr').value,m:$('cMut').value||null,t,q:Math.min(50,Math.max(1,Math.floor(+$('cQty').value||1))),until:exp?n+exp*60000:0,max:Math.max(0,Math.floor(+$('cMax').value||0)),ts:n};
     await DB.doc('codes/'+h).set(d);await DB.doc('codelist/'+h).set(Object.assign({code:c},d));
     $('aMsg').textContent=`Código ${c} criado: ${rwText(d)}.`;$('cCode').value='';
   });
-  if(DB&&isOwner)DB.collection('codelist').orderBy('ts','desc').onSnapshot(q=>renderCodes(q.docs),()=>{});
-  if(DB&&!isOwner)DB.collection('codelist').where('by','==',uid).onSnapshot(q=>renderCodes(q.docs.slice().sort((a,b)=>((b.data()||{}).ts||0)-((a.data()||{}).ts||0))),()=>{});
-  if(DB&&isOwner)DB.collection('ccrev').onSnapshot(q=>renderCcList(q.docs),()=>{});
+  if(DB)DB.collection('codelist').orderBy('ts','desc').onSnapshot(q=>renderCodes(q.docs),()=>{});
   if(DB)DB.collection('uses').onSnapshot(q=>{UC={};UCN={};q.docs.forEach(d=>{const v=d.data()||{},h=v.h;if(h){UC[h]=(UC[h]||0)+1;(UCN[h]=UCN[h]||[]).push(String(v.name||'?').slice(0,14))}});renderCodes()},()=>{});
   if(DB&&isOwner)DB.collection('suggestions').orderBy('ts','desc').limit(100).onSnapshot(q=>renderSug(q.docs),()=>{});
 }
@@ -2347,7 +2366,8 @@ async function enter(key,name,init){
     else if(sn.metadata&&sn.metadata.fromCache)throw new Error('offline');
     else S=legacyState();
   }
-  S.name=name;uid=key;ready=true;isOwner=key==='czz01';entered=true;
+  try{const ad=await DB.doc('admin/admins').get();COADM=ad.exists&&Array.isArray((ad.data()||{}).keys)?ad.data().keys:[]}catch(e){COADM=[]}
+  S.name=name;uid=key;ready=true;isOwner=key==='czz01'||COADM.includes(key);entered=true;
   $('auth').classList.remove('on');
   $('whoami').innerHTML='Jogando como '+esc(name)+' '+tagHtml(uid);renderMe();$('rkmsg').textContent='';
   $('bAdm').hidden=!isOwner;
